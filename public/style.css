@@ -1402,19 +1402,39 @@
   #journeyPrev:hover,#journeyNext:hover{background:var(--color-accent-gold);}
   /* At either end of the slider the arrow stays visible, just dulled to grey and not clickable. */
   #journeyPrev[disabled],#journeyNext[disabled]{opacity:1;background:#A9B0B2;pointer-events:none;cursor:default;}
+  /* Experience cards: the prev/next buttons are hidden on request. Swiping, trackpad scroll and the progress bar remain. */
+  #journeyPrev,#journeyNext{display:none;}
   #activityPrev, #activityNext{border-radius:0;}
   .slider-arrow svg{width:18px;height:18px;}
   .slider-arrow.prev{left:-8px;}
   .slider-arrow.next{right:24px;}
   .slider-arrow[disabled]{opacity:0;pointer-events:none;}
 
+  /* Tablets: a tighter gutter so the cards get more room next to the heading. */
+  @media (max-width:1200px) and (min-width:901px){
+    .explore-inner{gap:56px;padding-left:40px;}
+    .journey-card{flex-basis:260px;height:500px;}
+  }
+
+  /* Phones and small tablets: heading on top, cards below as a swipe row. Cards scale with the screen
+     (about 3/4 of the width, so the next card peeks in and invites a swipe), snap one at a time and the
+     last card gets the same gutter as the first. */
   @media (max-width:900px){
-    .explore-inner{flex-direction:column;align-items:flex-start;gap:36px;padding-left:26px;}
-    .explore-left{flex:none;}
-    .journey-card{flex:0 0 240px;height:460px;}
-    #journeyPrev,#journeyNext{left:auto;right:12px;top:auto;bottom:70px;width:44px;height:44px;}
-    #journeyPrev{right:64px;}
-    #journeyNext{bottom:70px;}
+    .explore-trips{padding:64px 0 56px;}
+    .explore-inner{flex-direction:column;align-items:stretch;gap:32px;padding-left:20px;}
+    .explore-left{flex:none;padding-right:20px;}
+    .explore-slider{width:100%;}
+    .journey-track{
+      gap:12px;
+      padding-right:20px;
+      scroll-padding-left:0;
+      overscroll-behavior-x:contain;
+      -webkit-overflow-scrolling:touch;
+    }
+    .journey-card{flex:0 0 clamp(220px, 72vw, 320px);height:auto;aspect-ratio:3 / 4.4;}
+    .journey-title{font-size:clamp(24px, 6.5vw, 30px);}
+    .journey-info{padding:22px 20px;}
+    .journey-progress{margin-top:20px;padding-right:20px;}
     /* Arrows stay visible + clickable on mobile too (not touch-only) —
        don't hide .slider-arrow here. */
   }
