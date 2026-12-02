@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import UpcomingFestivals from '../components/UpcomingFestivals.astro';
 import { getPublishedPosts } from '../lib/db';
 import { cachePublic } from '../lib/cache';
 import { formatDate } from '../lib/text';
@@ -90,7 +91,7 @@ const posts = await getPublishedPosts(6);
             <div class="bg" style="background-image:url('/assets/images/image/Jhomolhari Festival-1.webp');"></div>
             <span class="journey-num">03</span>
             <div class="journey-info">
-              <span class="journey-nights">6 Festivals</span>
+              <span class="journey-nights">44 Festivals</span>
               <h3 class="journey-title">Festival Tours</h3>
               <span class="journey-btn">Explore Tours</span>
             </div>
@@ -119,6 +120,9 @@ const posts = await getPublishedPosts(6);
       </div>
     </div>
   </section>
+
+  <!-- ================= UPCOMING FESTIVALS SLIDER ================= -->
+  <UpcomingFestivals />
 
   <!-- ================= ACTIVITIES SLIDER ================= -->
   <section class="activities-section reveal" id="activities">

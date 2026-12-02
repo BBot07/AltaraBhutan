@@ -11,6 +11,8 @@ import { formatDate } from '../../lib/text';
 import { PARTNER_TYPES, PURPOSES, enquirySchema, partnerSchema } from '../../lib/enquiry-schemas';
 import { verifyTurnstile } from '../../lib/turnstile';
 import { notifyEnquiry } from '../../lib/notify';
+import { dateLabel, festivals } from '../../data/festivals-2027';
+import { festivalSlug, planFor } from '../../data/festival-itineraries';
 
 export const prerender = false;
 
@@ -107,6 +109,14 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ ok: true, emailed: mailed.sent });
     }
 
+    // Festival journeys have fixed dates: whatever the browser sent, the itinerary's own arrival and departure are used.
+    const fixed = festivals.find((f) => festivalSlug(f) === fields.tour);
+    if (fixed) {
+      const days = planFor(fixed).days;
+      fields.arrival_date = days[0].date;
+      fields.departure_date = days[days.length - 1].date;
+    }
+
     const parsed = enquirySchema.safeParse(fields);
     if (!parsed.success) return json({ ok: false, errors: firstErrors(parsed.error) }, 400);
     const input = parsed.data;
@@ -118,7 +128,11 @@ export const POST: APIRoute = async ({ request }) => {
       tourId = tour?.id ?? null; // an unknown or draft tour is simply not linked
       tourTitle = tour?.title ?? '';
     }
-    const message = input.message?.trim() || `Enquiry about ${tourTitle || 'a tour'}.`;
+    // Festival itinerary pages send a festival slug instead of a database tour: name it in the subject and message.
+    const festival = tourId ? undefined : festivals.find((f) => festivalSlug(f) === input.tour);
+    if (festival) tourTitle = `${festival.name} (${dateLabel(festival)})`;
+    const written = input.message?.trim() || `Enquiry about ${tourTitle || 'a tour'}.`;
+    const message = festival ? `Festival: ${tourTitle}\n\n${written}` : written;
 
     // "10 April 2027 – 16 April 2027", "From 10 April 2027" or "Until 16 April 2027"; falls back to the free-text field.
     const arrival = input.arrival_date ? formatDate(input.arrival_date) : '';

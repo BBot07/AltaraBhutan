@@ -1,0 +1,23 @@
+---
+// Tall photo card for one of the six headline festivals; the whole card links to its guide page.
+import { bhutanToday, hasPassed } from '../data/festivals-2027';
+import { datesOf, eventsOf, type SignatureFestival } from '../data/signature-festivals';
+
+interface Props {
+  festival: SignatureFestival;
+  today?: string;
+}
+const { festival: s, today = bhutanToday() } = Astro.props;
+const past = eventsOf(s).every((f) => hasPassed(f, today));
+---
+
+<a class={`sig-card${past ? ' is-past' : ''}`} href={`/festivals/${s.slug}`}>
+  <img src={s.image} alt="" loading="lazy" decoding="async" />
+  <span class="sig-date">{past ? 'Passed · ' : ''}{datesOf(s)}</span>
+  <span class="sig-body">
+    <span class="sig-place">{s.place}</span>
+    <span class="sig-title">{s.title}</span>
+    <span class="sig-text">{s.card}</span>
+    <span class="sig-more">Explore Festival <span aria-hidden="true">→</span></span>
+  </span>
+</a>

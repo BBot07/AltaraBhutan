@@ -11,6 +11,7 @@ export const GET: APIRoute = async ({ site }) => {
     // The All Tours listing (its filtered views are variations of this one URL, so only the base is listed).
     { path: '/tours', lastmod: latest ?? new Date().toISOString() },
     { path: '/gallery', lastmod: latest ?? new Date().toISOString() },
+    { path: '/festival-tours', lastmod: new Date().toISOString() },
     ...tours.filter((t) => t.has_page).map((t) => ({ path: `/tours/${t.slug}`, lastmod: t.updated_at })),
     ...posts.filter((p) => p.body_html).map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.updated_at })),
   ];

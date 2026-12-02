@@ -1,0 +1,111 @@
+---
+// Guide page for one of the six headline festivals (static). Content: src/data/signature-festivals.ts.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import HeroMist from '../../components/HeroMist.astro';
+import Check from '../../components/Check.astro';
+import DarkCta from '../../components/DarkCta.astro';
+import SignatureCard from '../../components/SignatureCard.astro';
+import { dateLabel } from '../../data/festivals-2027';
+import { planFor, tripDates } from '../../data/festival-itineraries';
+import { datesOf, eventsOf, signatureFestivals, type SignatureFestival } from '../../data/signature-festivals';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return signatureFestivals.map((s) => ({ params: { slug: s.slug }, props: { festival: s } }));
+}
+
+const { festival: s } = Astro.props as { festival: SignatureFestival };
+const events = eventsOf(s);
+const index = signatureFestivals.indexOf(s);
+const others = [1, 2, 3].map((n) => signatureFestivals[(index + n) % signatureFestivals.length]);
+const title = `${s.title} 2027 — Festival Guide | Altara Bhutan`;
+const description = `${s.title} at ${s.place}, ${datesOf(s)}. ${s.card}`;
+---
+
+<SiteLayout title={title} description={description} image={s.image}>
+  <section class="hero hero--page hero--tour" style={`background-image:url('${s.image}');background-position:${s.imagePosition ?? 'center 40%'};`}>
+    <div class="hero-content">
+      <span class="hero-tour-badge">{datesOf(s)}</span>
+      <h1>{s.title}</h1>
+    </div>
+    <HeroMist />
+  </section>
+
+  <section class="sig-story">
+    <div class="container sig-story-grid">
+      <div>
+        <span class="eyebrow eyebrow--accent">{s.place}</span>
+        <h2>{s.headline[0]} <span class="gold">{s.headline[1]}</span></h2>
+        {s.story.map((p) => <p>{p}</p>)}
+        <h3>What You Will See</h3>
+        <ul class="tour-highlights tour-highlights--stack">
+          {s.highlights.map((h) => (
+            <li>
+              <Check />
+              {h}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <aside class="sig-aside" aria-label="Dates and journeys">
+        <h3>2027 Dates</h3>
+        {events.map((f) => {
+          const plan = planFor(f);
+          return (
+            <div class="sig-event">
+              <p class="sig-event-name">{f.name}</p>
+              <p class="sig-event-date">{dateLabel(f)}</p>
+              <p class="sig-event-trip">{plan.days.length} days / {plan.nights} nights · {tripDates(plan)}</p>
+              <a href={`/festival-tours/${plan.slug}`} class="btn btn-solid-gold">View Itinerary</a>
+            </div>
+          );
+        })}
+        <p class="sig-aside-note">Dates are tentative and follow Bhutan's lunar calendar. We reconfirm them before you book.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sig-gallery" aria-label="Photographs">
+    <div class="container">
+      {s.gallery.map((g) => (
+        <figure>
+          <img src={g.image} alt={g.caption} loading="lazy" decoding="async" />
+          <figcaption>{g.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="sig-tips">
+    <div class="container">
+      <div class="festival-head">
+        <span class="eyebrow eyebrow--accent">Good To Know</span>
+        <h2>Before You <span class="gold">Go</span></h2>
+      </div>
+      <div class="sig-tips-grid">
+        {s.tips.map((t) => (
+          <div class="sig-tip">
+            <h3>{t.title}</h3>
+            <p>{t.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="festival-section">
+    <div class="container">
+      <div class="festival-head">
+        <h2>More <span class="gold">Festivals</span></h2>
+      </div>
+      <div class="sig-grid">
+        {others.map((o) => <SignatureCard festival={o} />)}
+      </div>
+      <p class="sig-back"><a href="/festival-tours#calendar" class="about-link">See The Full 2027 Calendar<span class="arrow">→</span></a></p>
+    </div>
+  </section>
+
+  <DarkCta image={s.image} text={`Tell us when you would like to see ${s.title}, and we will shape a private journey around it.`} />
+</SiteLayout>

@@ -48,6 +48,22 @@ Every cultural, trekking and luxury tour now has `has_page = 1` and a full page 
 user adds in the admin without a page stays card-only. Prices are deliberately absent — Altara quotes by enquiry.
 
 Festival Tours, About, Why Bhutan, About Bhutan, Tariff and FAQ are static Astro pages (content lives in the page file).
+Exception: `/festival-tours` reads its full calendar from `src/data/festivals-2027.ts` (44 tentative dates from the ABTO list).
+For a new year update that file, the six `signature` cards in the page, the year in the headings/title and the PDF in
+`public/assets/images/documents/`.
+Each festival also has a static itinerary at `/festival-tours/[slug]`, built by `src/data/festival-itineraries.ts` (road legs
+per town; Jomolhari and Tour of the Dragon have their own plans; a new festival needs an entry in `baseFor`). Trip dates
+follow the festival dates. `/api/enquire` recognises these slugs. Drive times and elevations there are approximate.
+Every package is at least 4 days (`MIN_TRIP_DAYS` in `enquiry-schemas.ts`; `update-min-4-days.sql` extended the two 3-day
+tours and must be re-run after re-seeding). Tour-page enquiries use one range calendar (4-day minimum, also checked on the
+server). Festival enquiries have fixed arrival and departure dates, which the server sets itself.
+Festival photos: `src/data/festival-photos.ts` (card copy, hero original and an honest caption per festival), used by the
+home page slider (`UpcomingFestivals.astro`), the calendar and the itinerary pages. The Department of Tourism Brand Centre
+forbids commercial use without permission; the user is requesting it. Do not download from it before that.
+The six headline festivals (`src/data/signature-festivals.ts`) have guide pages at `/festivals/[slug]`; their cards on
+`/festival-tours` (`SignatureCard.astro`) link there. The Punakha card date is written by hand in `datesOf`.
+`/festival-tours` is server-rendered so festivals fade after their last day (`hasPassed`, Bhutan time); it is listed in
+`sitemap-tours.xml`. The home slider hides them. In dev, `?today=YYYY-MM-DD` previews the faded state.
 Static pages are `prerender = true`; anything reading D1 is `prerender = false` and edge-cached 5 minutes via `cachePublic()`.
 
 ## Admin (`/admin`)
@@ -89,7 +105,8 @@ Each itinerary day has: title, driving duration, elevation, description, attract
 ### Performance
 - Ship **zero JavaScript by default**; the public site's JS is the original `script.js` plus a few small page-scoped
   enhancements that all work without JavaScript first: `/tours` (instant filtering), `/gallery` (filter + lightbox), the tour
-  page section bar (sticky offset + active link) and the enquiry form calendar popover. Keep any new script that small.
+  page section bar (sticky offset + active link), the travel dates range picker and the `/festival-tours` calendar filters
+  (search, month, district, type, thongdrel; mirrored in the URL). Keep any new script that small.
 
 ### Public pages
 - Mobile-first and accessible; unique `<title>` and meta description per page, one `<h1>`, JSON-LD where relevant.

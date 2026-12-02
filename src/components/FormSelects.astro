@@ -1,5 +1,6 @@
 ---
-// Turns every <select> inside a boxed form (.enquire-form--box) into a styled dropdown (button + listbox).
+// Turns every <select> inside a boxed form (.enquire-form--box) or the festival filters (.fest-filters) into a styled
+// dropdown (button + listbox). A script that sets a select's value itself should then dispatch "menu:sync" on it.
 // The native <select> stays in the form as the source of truth, so the form works without JavaScript.
 ---
 
@@ -12,7 +13,7 @@
   type Sel = { value: string; selectedIndex: number; options: ArrayLike<{ value: string; textContent: string | null }> };
   let openMenu: { close: () => void } | null = null;
 
-  document.querySelectorAll<HTMLElement>('.enquire-form--box select').forEach((el) => {
+  document.querySelectorAll<HTMLElement>('.enquire-form--box select, .fest-filters select').forEach((el) => {
     const select = el as unknown as HTMLElement & Sel;
     const field = select.parentElement as HTMLElement;
     const label = field.querySelector('label') as HTMLElement | null;
@@ -151,6 +152,14 @@
       }
     });
     paint();
+
+    // Repaint when the value is changed from outside (a form reset, or a page script).
+    const sync = () => {
+      index = Math.max(0, select.selectedIndex);
+      paint();
+    };
+    select.addEventListener('menu:sync', sync);
+    select.closest('form')?.addEventListener('reset', () => setTimeout(sync));
   });
 
   document.addEventListener('click', (e) => {

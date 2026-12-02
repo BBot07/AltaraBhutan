@@ -4,7 +4,7 @@
 // (src/scripts/enquiry-forms.ts) sends the form without leaving the page.
 // The script at the bottom upgrades the arrival / departure date inputs to a calendar popover.
 import TurnstileWidget from './TurnstileWidget.astro';
-import { PURPOSES } from '../lib/enquiry-schemas';
+import { MIN_TRIP_DAYS, PURPOSES } from '../lib/enquiry-schemas';
 
 interface Props {
   /** Set on a tour page: the tour is linked to the enquiry and shown read-only. */
@@ -12,9 +12,13 @@ interface Props {
   idPrefix?: string;
   anchor?: string;
   submitLabel?: string;
+  /** Festival journeys: arrival and departure (ISO) are set by the itinerary and cannot be changed. */
+  fixedDates?: { arrival: string; departure: string };
 }
 
-const { tour, idPrefix = 'enquire', anchor = 'enquiry-form', submitLabel = 'Send Enquiry' } = Astro.props;
+const { tour, idPrefix = 'enquire', anchor = 'enquiry-form', submitLabel = 'Send Enquiry', fixedDates } = Astro.props;
+const pretty = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fixedLength = fixedDates ? (Date.parse(fixedDates.departure) - Date.parse(fixedDates.arrival)) / 86_400_000 + 1 : 0;
 const id = (name: string) => `${idPrefix}-${name}`;
 ---
 
@@ -60,18 +64,32 @@ const id = (name: string) => `${idPrefix}-${name}`;
             </div>
           </div>
 
-          <div class="form-row">
-            <div class="form-field" data-date-field>
-              <label for={id('arrival')}>Arrival Date <span class="req" aria-hidden="true">*</span></label>
-              <input type="date" id={id('arrival')} name="arrival_date" required data-required />
-              <span class="field-underline" />
+          {fixedDates ? (
+            <div class="range-field">
+              <span class="range-label">Your Travel Dates (Fixed)</span>
+              <div class="range-summary">
+                <div class="range-bar"><span>Arrival</span><strong>{pretty(fixedDates.arrival)}</strong></div>
+                <div class="range-bar"><span>Departure</span><strong>{pretty(fixedDates.departure)}</strong></div>
+                <div class="range-bar"><span>Duration</span><strong>{fixedLength} days / {fixedLength - 1} nights</strong></div>
+              </div>
+              <input type="hidden" name="arrival_date" value={fixedDates.arrival} />
+              <input type="hidden" name="departure_date" value={fixedDates.departure} />
             </div>
-            <div class="form-field" data-date-field>
-              <label for={id('departure')}>Departure Date <span class="req" aria-hidden="true">*</span></label>
-              <input type="date" id={id('departure')} name="departure_date" required data-required />
-              <span class="field-underline" />
+          ) : (
+            // Without JavaScript these are two date inputs; the script below turns them into one range calendar.
+            <div class="form-row" data-date-range data-min-days={MIN_TRIP_DAYS}>
+              <div class="form-field">
+                <label for={id('arrival')}>Arrival Date <span class="req" aria-hidden="true">*</span></label>
+                <input type="date" id={id('arrival')} name="arrival_date" required />
+                <span class="field-underline" />
+              </div>
+              <div class="form-field">
+                <label for={id('departure')}>Departure Date <span class="req" aria-hidden="true">*</span></label>
+                <input type="date" id={id('departure')} name="departure_date" required />
+                <span class="field-underline" />
+              </div>
             </div>
-          </div>
+          )}
 
           <div class="form-row">
             <div class="form-field">
@@ -165,191 +183,220 @@ const id = (name: string) => `${idPrefix}-${name}`;
 </script>
 
 <script>
-  // Calendar popover for the arrival / departure inputs. The native inputs stay in the form (hidden),
-  // so the form submits exactly as before.
+  // Travel dates range picker (arrival, then departure), minimum 4 days: the same behaviour as the BLZ Bhutan Tours
+  // enquiry form. The two native date inputs stay in the form (hidden), so it submits exactly as before.
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const pad = (n: number) => String(n).padStart(2, '0');
   const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
-  const parse = (s: string) => {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-    return m ? { y: Number(m[1]), m: Number(m[2]) - 1, d: Number(m[3]) } : null;
+  // Inclusive of both days: 10 to 13 April is 4 days.
+  const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
+  const short = (v: string) => {
+    const [y, m, d] = v.split('-').map(Number);
+    return `${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`;
   };
-  const pretty = (s: string) => {
-    const p = parse(s);
-    return p ? `${p.d} ${MONTHS[p.m].slice(0, 3)} ${p.y}` : '';
-  };
+  const nice = (v: string) => `${WEEK[new Date(`${v}T00:00:00Z`).getUTCDay()]} ${short(v)}`;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const now = new Date();
   const todayIso = iso(now.getFullYear(), now.getMonth(), now.getDate());
+  const arrow = (d: string) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 
-  const fields = Array.from(document.querySelectorAll<HTMLElement>('[data-date-field]'));
-  let openPicker: { close: () => void } | null = null;
+  document.querySelectorAll<HTMLElement>('[data-date-range]').forEach((row) => {
+    const arrival = row.querySelector('input[name="arrival_date"]') as HTMLInputElement;
+    const departure = row.querySelector('input[name="departure_date"]') as HTMLInputElement;
+    const minDays = Number(row.dataset.minDays) || 4;
 
-  fields.forEach((field) => {
-    const input = field.querySelector('input') as HTMLInputElement;
-    const label = field.querySelector('label') as HTMLElement;
-    const isDeparture = input.name === 'departure_date';
-    const partner = () => fields.map((f) => f.querySelector('input') as HTMLInputElement).find((i) => i !== input) ?? null;
-
-    input.hidden = true;
+    Array.from(row.children).forEach((c) => ((c as HTMLElement).hidden = true));
     // A hidden input can't be validated by the browser, so the form-submit check below handles "required" instead.
-    input.required = false;
+    arrival.required = departure.required = false;
+    row.classList.add('is-range');
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'date-btn';
-    btn.setAttribute('aria-haspopup', 'dialog');
-    btn.setAttribute('aria-expanded', 'false');
-    if (input.getAttribute('aria-invalid') === 'true') btn.setAttribute('aria-invalid', 'true');
-    btn.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="0"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span></span>';
-    const text = btn.querySelector('span') as HTMLElement;
-    const paintBtn = () => {
-      text.textContent = input.value ? pretty(input.value) : 'e.g. 10 Apr 2027';
-      text.classList.toggle('is-placeholder', !input.value);
-    };
+    const placeholder = 'Select arrival & departure dates';
+    const field = document.createElement('div');
+    field.className = 'range-field';
+    field.innerHTML =
+      '<span class="range-label">Travel Dates <span class="req" aria-hidden="true">*</span></span>' +
+      '<div class="range-anchor">' +
+      '<button type="button" class="range-trigger" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg><span></span></button>' +
+      '<div class="range-pop" role="dialog" aria-label="Choose your travel dates" hidden></div></div>' +
+      '<div class="range-summary" hidden></div>' +
+      '<span class="range-help">Pick your arrival and departure dates on the calendar</span>';
+    row.appendChild(field);
 
-    const pop = document.createElement('div');
-    pop.className = 'cal';
-    pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', isDeparture ? 'Choose departure date' : 'Choose arrival date');
-    pop.hidden = true;
+    const trigger = field.querySelector('.range-trigger') as HTMLButtonElement;
+    const label = trigger.querySelector('span') as HTMLElement;
+    const summary = field.querySelector('.range-summary') as HTMLElement;
+    const pop = field.querySelector('.range-pop') as HTMLElement;
+    const thisMonth = () => new Date(now.getFullYear(), now.getMonth(), 1);
+    let view = thisMonth();
+    let start = '';
+    let end = '';
+    let hover = '';
 
-    // Button goes before the field's gold underline so the underline can animate on focus / open.
-    field.insertBefore(btn, field.querySelector('.field-underline'));
-    field.appendChild(pop);
-    label.addEventListener('click', (e) => {
-      e.preventDefault();
-      btn.focus();
-    });
+    // Two months only when the field is wide enough to hold them, otherwise one.
+    const perView = () => (field.offsetWidth >= 620 ? 2 : 1);
 
-    let view = { y: now.getFullYear(), m: now.getMonth() };
-
-    // Earliest selectable day: today, or the arrival date when picking the departure.
-    const minIso = () => {
-      const other = isDeparture ? partner() : null;
-      return other && other.value && other.value > todayIso ? other.value : todayIso;
-    };
-
-    function render() {
-      const min = minIso();
-      const other = partner();
-      const arrival = isDeparture ? other?.value ?? '' : input.value;
-      const departure = isDeparture ? input.value : other?.value ?? '';
-      const first = new Date(view.y, view.m, 1);
-      const lead = (first.getDay() + 6) % 7; // Monday first
-      const days = new Date(view.y, view.m + 1, 0).getDate();
-      const cells: string[] = [];
-      for (let i = 0; i < lead; i++) cells.push('<span class="cal-blank"></span>');
-      for (let d = 1; d <= days; d++) {
-        const v = iso(view.y, view.m, d);
-        const cls = ['cal-day'];
-        if (v === todayIso) cls.push('is-today');
-        if (v === input.value) cls.push('is-selected');
-        else if (arrival && departure && v > arrival && v < departure) cls.push('in-range');
-        else if ((v === arrival || v === departure) && v !== input.value) cls.push('is-edge');
-        const off = v < min;
-        cells.push(
-          `<button type="button" class="${cls.join(' ')}" data-date="${v}" ${off ? 'disabled' : ''} aria-label="${d} ${MONTHS[view.m]} ${view.y}"${v === input.value ? ' aria-pressed="true"' : ''}>${d}</button>`,
-        );
+    const countText = () => {
+      const to = end || hover;
+      if (start && end) {
+        const days = daysBetween(start, end);
+        return `<strong>${plural(days, 'day')}</strong> / ${plural(days - 1, 'night')}`;
       }
-      const prevOff = view.y === now.getFullYear() && view.m === now.getMonth();
-      pop.innerHTML =
-        `<div class="cal-head"><button type="button" class="cal-nav" data-nav="-1" aria-label="Previous month" ${prevOff ? 'disabled' : ''}>` +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
-        `<strong>${MONTHS[view.m]} ${view.y}</strong>` +
-        '<button type="button" class="cal-nav" data-nav="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>' +
-        '<div class="cal-week" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>' +
-        `<div class="cal-grid">${cells.join('')}</div>` +
-        '<div class="cal-foot"><button type="button" data-act="clear">Clear</button><button type="button" data-act="today">Today</button></div>';
+      if (start && to > start) return plural(daysBetween(start, to), 'day');
+      return `Minimum stay: ${minDays} days`;
+    };
+
+    // Colours the range without rebuilding the calendar, so keyboard focus and hover stay put.
+    function paintRange() {
+      const edge = end || (hover > start ? hover : '');
+      pop.querySelectorAll<HTMLElement>('.range-day').forEach((b) => {
+        const v = b.dataset.date ?? '';
+        b.classList.toggle('is-start', v === start);
+        b.classList.toggle('is-end', Boolean(end) && v === end);
+        b.classList.toggle('is-preview-end', !end && Boolean(edge) && v === edge);
+        b.classList.toggle('in-range', Boolean(start && edge) && v > start && v < edge);
+      });
+      (pop.querySelector('.range-count') as HTMLElement).innerHTML = countText();
     }
 
-    function choose(v: string) {
-      input.value = v;
-      // A departure before a newly chosen arrival no longer makes sense.
-      const other = partner();
-      if (!isDeparture && other && other.value && other.value < v) {
-        other.value = '';
-        other.dispatchEvent(new Event('change', { bubbles: true }));
+    function render() {
+      let html =
+        `<div class="range-head"><button type="button" class="range-nav" data-nav="-1" aria-label="Previous month" ${view <= thisMonth() ? 'disabled' : ''}>${arrow('M15 5l-7 7 7 7')}</button>` +
+        `<div class="range-hint" aria-live="polite">${!start ? 'Select your arrival date' : !end ? `Now select your departure date (minimum ${minDays} days)` : 'Dates selected'}</div>` +
+        `<button type="button" class="range-nav" data-nav="1" aria-label="Next month">${arrow('M9 5l7 7-7 7')}</button></div><div class="range-months">`;
+      for (let m = 0; m < perView(); m++) {
+        const first = new Date(view.getFullYear(), view.getMonth() + m, 1);
+        const y = first.getFullYear();
+        const mo = first.getMonth();
+        html += `<div class="range-month"><div class="range-title">${MONTHS[mo]} ${y}</div><div class="range-grid">`;
+        html += ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => `<span class="range-dow">${d}</span>`).join('');
+        html += '<span></span>'.repeat((first.getDay() + 6) % 7); // Monday first
+        const count = new Date(y, mo + 1, 0).getDate();
+        for (let d = 1; d <= count; d++) {
+          const v = iso(y, mo, d);
+          const past = v < todayIso;
+          // While choosing the departure, days that would make the trip too short cannot be picked.
+          const tooShort = !past && start !== '' && !end && v > start && daysBetween(start, v) < minDays;
+          const cls = ['range-day', v === todayIso ? 'is-today' : '', tooShort ? 'is-short' : ''].join(' ').trim();
+          html += `<button type="button" class="${cls}" data-date="${v}" ${past || tooShort ? 'disabled' : ''} aria-label="${d} ${MONTHS[mo]} ${y}">${d}</button>`;
+        }
+        html += '</div></div>';
       }
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-      paintBtn();
-      close();
-      // Moving on: after picking an arrival, open the departure picker straight away.
-      if (!isDeparture) {
-        const next = fields.find((f) => f !== field)?.querySelector<HTMLButtonElement>('.date-btn');
-        if (next && !partner()?.value) next.click();
+      html +=
+        '</div><div class="range-foot"><span class="range-count"></span><span class="range-actions">' +
+        `<button type="button" class="range-clear">Clear</button><button type="button" class="range-done" ${end ? '' : 'disabled'}>Done</button></span></div>`;
+      pop.innerHTML = html;
+      pop.classList.toggle('is-single', perView() === 1);
+      paintRange();
+    }
+
+    // Writes the choice into the form and shows it as three bars under the field.
+    function commit() {
+      const done = Boolean(start && end);
+      arrival.value = done ? start : '';
+      departure.value = done ? end : '';
+      label.textContent = done ? `${short(start)}  →  ${short(end)}` : placeholder;
+      trigger.classList.toggle('has-value', done);
+      summary.hidden = !done;
+      if (done) {
+        const days = daysBetween(start, end);
+        const bar = (name: string, value: string) => `<div class="range-bar"><span>${name}</span><strong>${value}</strong></div>`;
+        summary.innerHTML = bar('Arrival', nice(start)) + bar('Departure', nice(end)) + bar('Duration', `${plural(days, 'day')} / ${plural(days - 1, 'night')}`);
+        trigger.removeAttribute('aria-invalid');
+        field.querySelector('.js-err')?.remove();
       }
+      arrival.dispatchEvent(new Event('change', { bubbles: true }));
+      departure.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     function open() {
-      openPicker?.close();
-      const start = parse(input.value) ?? parse(isDeparture ? partner()?.value ?? '' : '') ?? parse(minIso());
-      if (start) view = { y: start.y, m: start.m };
-      render();
+      if (start) view = new Date(Number(start.slice(0, 4)), Number(start.slice(5, 7)) - 1, 1);
       pop.hidden = false;
-      btn.setAttribute('aria-expanded', 'true');
-      openPicker = { close };
-      (pop.querySelector('.is-selected, .is-today, .cal-day:not(:disabled)') as HTMLElement | null)?.focus();
+      render();
+      trigger.setAttribute('aria-expanded', 'true');
     }
     function close() {
       pop.hidden = true;
-      btn.setAttribute('aria-expanded', 'false');
-      if (openPicker && openPicker.close === close) openPicker = null;
+      hover = '';
+      trigger.setAttribute('aria-expanded', 'false');
     }
 
-    btn.addEventListener('click', () => (pop.hidden ? open() : close()));
+    trigger.addEventListener('click', () => (pop.hidden ? open() : close()));
     pop.addEventListener('click', (e) => {
+      // render() replaces the clicked button, so stop the document listener from treating this as an outside click.
+      e.stopPropagation();
       const t = e.target as HTMLElement;
-      const day = t.closest('[data-date]') as HTMLElement | null;
-      const nav = t.closest('[data-nav]') as HTMLElement | null;
-      const act = (t.closest('[data-act]') as HTMLElement | null)?.dataset.act;
-      if (day) choose(day.dataset.date ?? '');
-      else if (nav) {
-        const d = new Date(view.y, view.m + Number(nav.dataset.nav), 1);
-        view = { y: d.getFullYear(), m: d.getMonth() };
+      const nav = t.closest('.range-nav') as HTMLElement | null;
+      const day = t.closest('.range-day') as HTMLButtonElement | null;
+      if (nav) {
+        view = new Date(view.getFullYear(), view.getMonth() + Number(nav.dataset.nav), 1);
         render();
-        (pop.querySelector(`[data-nav="${nav.dataset.nav}"]:not(:disabled)`) as HTMLElement | null)?.focus();
-      } else if (act === 'clear') {
-        input.value = '';
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        paintBtn();
+      } else if (day && !day.disabled) {
+        const picked = day.dataset.date ?? '';
+        if (start && !end && picked === start) return;
+        if (!start || end || picked < start) {
+          start = picked;
+          end = '';
+          commit();
+        } else end = picked;
+        hover = '';
+        render();
+        (pop.querySelector(`[data-date="${picked}"]`) as HTMLElement | null)?.focus();
+        if (start && end) {
+          commit();
+          setTimeout(() => {
+            close();
+            trigger.focus();
+          }, 450);
+        }
+      } else if (t.closest('.range-clear')) {
+        start = end = hover = '';
+        commit();
+        render();
+      } else if (t.closest('.range-done')) {
         close();
-      } else if (act === 'today' && todayIso >= minIso()) choose(todayIso);
+        trigger.focus();
+      }
     });
+
+    // Live preview of the range while choosing the departure date.
+    pop.addEventListener('mouseover', (e) => {
+      const day = (e.target as HTMLElement).closest('.range-day') as HTMLButtonElement | null;
+      if (!day || !start || end || day.disabled) return;
+      hover = day.dataset.date ?? '';
+      paintRange();
+    });
+
     field.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !pop.hidden) {
         close();
-        btn.focus();
+        trigger.focus();
       }
     });
-    paintBtn();
-  });
-
-  // Required dates: stop the submit and point at the first empty one.
-  fields[0]?.closest('form')?.addEventListener('submit', (e) => {
-    let firstBad: HTMLElement | null = null;
-    fields.forEach((f) => {
-      const input = f.querySelector('input') as HTMLInputElement;
-      const btn = f.querySelector('.date-btn') as HTMLElement;
-      f.querySelector('.field-error-text.js-err')?.remove();
-      if (input.value) {
-        btn.removeAttribute('aria-invalid');
-        return;
-      }
-      btn.setAttribute('aria-invalid', 'true');
+    document.addEventListener('click', (e) => {
+      if (!pop.hidden && !field.contains(e.target as Node)) close();
+    });
+    window.addEventListener('resize', () => {
+      if (!pop.hidden) render();
+    });
+    // A form reset (after sending) clears the choice.
+    row.closest('form')?.addEventListener('reset', () => {
+      start = end = hover = '';
+      setTimeout(commit);
+    });
+    // Required dates: stop the submit and point at the field.
+    row.closest('form')?.addEventListener('submit', (e) => {
+      field.querySelector('.js-err')?.remove();
+      if (arrival.value && departure.value) return;
+      e.preventDefault();
+      trigger.setAttribute('aria-invalid', 'true');
       const msg = document.createElement('span');
       msg.className = 'field-error-text js-err';
-      msg.textContent = 'Please choose a date.';
-      f.appendChild(msg);
-      firstBad ??= btn;
+      msg.textContent = 'Please choose your travel dates.';
+      field.appendChild(msg);
+      trigger.focus();
     });
-    if (firstBad) {
-      e.preventDefault();
-      (firstBad as HTMLElement).focus();
-    }
-  });
-
-  document.addEventListener('click', (e) => {
-    if (openPicker && !fields.some((f) => f.contains(e.target as Node))) openPicker.close();
+    commit();
   });
 </script>

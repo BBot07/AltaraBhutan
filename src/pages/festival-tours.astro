@@ -1,10 +1,28 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import FormSelects from '../components/FormSelects.astro';
+import SignatureCard from '../components/SignatureCard.astro';
+import PinIcon from '../components/PinIcon.astro';
+import { signatureFestivals } from '../data/signature-festivals';
+import { bhutanToday, byMonth, dateBlock, dateLabel, festivals, hasPassed } from '../data/festivals-2027';
+import { cachePublic } from '../lib/cache';
+import { planFor, tripDates } from '../data/festival-itineraries';
+import { festivalPhotos } from '../data/festival-photos';
 
-export const prerender = true;
+const months = byMonth();
+const districts = [...new Set(festivals.map((f) => f.district))].sort();
+const kinds = [...new Set(festivals.map((f) => f.kind))].sort();
+
+
+// Rendered on the server (cached 5 minutes) so a festival fades as soon as its last day is over.
+export const prerender = false;
+cachePublic(Astro);
+// Local preview only: /festival-tours?today=2027-03-20 shows the page as it will look on that day.
+const preview = import.meta.env.DEV ? Astro.url.searchParams.get('today') : null;
+const today = preview && /^\d{4}-\d{2}-\d{2}$/.test(preview) ? preview : bhutanToday();
 ---
 
-<SiteLayout title="Festival Tours — Altara Bhutan" description="Time a private Bhutan journey around a Tshechu — masked cham dances, thongdrel unveilings and community gatherings held at dzongs across the kingdom.">
+<SiteLayout title="Bhutan Festival Calendar 2027 — Festival Tours | Altara Bhutan" description="All 44 Bhutan festivals for 2027 with tentative dates and venues. Time a private Bhutan journey around a Tshechu — masked cham dances, thongdrel unveilings and community gatherings held at dzongs across the kingdom.">
 <!-- ================= HERO ================= -->
   <section class="hero hero--page hero--center"
     style="background-image:url('/assets/images/image/Thimphu Tshechu by Bassem Nimah18.webp');background-position:center 35%;">
@@ -50,7 +68,7 @@ export const prerender = true;
           dances retelling stories from Bhutanese Buddhism, each mask and gesture carrying its own meaning,
           accompanied by long horns, cymbals and drums. Locals believe simply witnessing certain dances confers
           a blessing, which is part of why entire families travel from outlying villages to attend.</p>
-        <p>Most Tshechus close with the predawn unveiling of a <em>thongdrel</em> — a monumental appliqué
+        <p>Some Tshechus close with the predawn unveiling of a <em>thongdrel</em> — a monumental appliqué
           thangka, often several stories tall, said to cleanse the sins of anyone who sees it. It's displayed
           for only a few hours before being rolled away again until the following year.</p>
         <a href="#enquire" class="about-link">Enquire About A Festival Date<span class="arrow">→</span></a>
@@ -58,87 +76,118 @@ export const prerender = true;
     </div>
   </section>
 
-  <!-- ================= SIX FESTIVALS ================= -->
+  <!-- ================= SIGNATURE FESTIVALS ================= -->
   <section class="festival-section reveal">
     <div class="container">
       <div class="festival-head">
         <h2>Six Festivals, Six Reasons To <span class="gold">Go</span></h2>
       </div>
-      <div class="festival-grid">
-        <div class="festival-card">
-          <div class="festival-card-photo">
-            <img src="/assets/images/image/paro tshechu.webp" alt="Paro Tshechu festival, Bhutan">
-          </div>
-          <div class="festival-card-body">
-            <span class="festival-card-month">Late March / Early April</span>
-            <h3>Paro Tshechu</h3>
-            <p>Bhutan's most photographed festival — five days of cham at Rinpung Dzong, closing with the
-              predawn unveiling of the Guru Thongdrel against the Paro valley's spring light.</p>
-            <a href="#enquire" class="about-link">Enquire About This Festival<span class="arrow">→</span></a>
-          </div>
-        </div>
-        <div class="festival-card">
-          <div class="festival-card-photo">
-            <img src="/assets/images/image/thimphu tshechu.webp" alt="Thimphu Tshechu festival, Bhutan">
-          </div>
-          <div class="festival-card-body">
-            <span class="festival-card-month">September</span>
-            <h3>Thimphu Tshechu</h3>
-            <p>Bhutan's largest festival, held in the capital itself — the easiest Tshechu to build a first
-              Bhutan trip around, with three days of dance in the Tashichho Dzong courtyard.</p>
-            <a href="#enquire" class="about-link">Enquire About This Festival<span class="arrow">→</span></a>
-          </div>
-        </div>
-        <div class="festival-card">
-          <div class="festival-card-photo">
-            <img src="/assets/images/image/punakha tshechu.webp" alt="Punakha Drubchen and Tshechu, Bhutan">
-          </div>
-          <div class="festival-card-body">
-            <span class="festival-card-month">February</span>
-            <h3>Punakha Drubchen &amp; Tshechu</h3>
-            <p>A dramatic re-enactment of a 17th-century battle against Tibetan invaders, staged by a costumed
-              "militia" on the grounds of Punakha Dzong, followed immediately by a classical Tshechu.</p>
-            <a href="#enquire" class="about-link">Enquire About This Festival<span class="arrow">→</span></a>
-          </div>
-        </div>
-        <div class="festival-card">
-          <div class="festival-card-photo">
-            <img src="/assets/images/image/bumthang festival.webp" alt="Jambay Lhakhang Drup festival, Bumthang, Bhutan">
-          </div>
-          <div class="festival-card-body">
-            <span class="festival-card-month">October / November</span>
-            <h3>Jambay Lhakhang Drup</h3>
-            <p>Held at one of Bhutan's oldest temples in Bumthang, famous for its midnight "fire blessing"
-              ceremony — dancers circling a bonfire beneath a sacred naked dance said to grant fertility.</p>
-            <a href="#enquire" class="about-link">Enquire About This Festival<span class="arrow">→</span></a>
-          </div>
-        </div>
-        <div class="festival-card">
-          <div class="festival-card-photo">
-            <img src="/assets/images/image/blacknecked crane fest.webp" alt="Black-Necked Crane Festival, Phobjikha, Bhutan">
-          </div>
-          <div class="festival-card-body">
-            <span class="festival-card-month">November</span>
-            <h3>Black-Necked Crane Festival</h3>
-            <p>Held in the Phobjikha valley the same week the endangered black-necked cranes arrive from the
-              Tibetan plateau — school dances and folk performances celebrating the bird's return, a rare
-              crossover of culture and wildlife.</p>
-            <a href="#enquire" class="about-link">Enquire About This Festival<span class="arrow">→</span></a>
-          </div>
-        </div>
-        <div class="festival-card">
-          <div class="festival-card-photo">
-            <img src="/assets/images/image/Royal Highland Festival-5.webp" alt="Gangtey and Wangdue Tshechu, Bhutan">
-          </div>
-          <div class="festival-card-body">
-            <span class="festival-card-month">September</span>
-            <h3>Gangtey / Wangdue Tshechu</h3>
-            <p>A quieter alternative to Thimphu's crowds, held around the same week — the Gangtey Goenpa
-              setting, high above the Phobjikha valley, makes this one of the most scenic Tshechus to attend.</p>
-            <a href="#enquire" class="about-link">Enquire About This Festival<span class="arrow">→</span></a>
-          </div>
-        </div>
+      <div class="sig-grid">
+        {signatureFestivals.map((f) => <SignatureCard festival={f} today={today} />)}
       </div>
+    </div>
+  </section>
+
+  <!-- ================= FULL CALENDAR (no "reveal": the section is too tall for the scroll-in effect) ================= -->
+  <section class="fest-cal" id="calendar">
+    <div class="container">
+      <div class="festival-head">
+        <span class="eyebrow eyebrow--accent">The 2027 Calendar</span>
+        <h2>All {festivals.length} Festivals, Month By <span class="gold">Month</span></h2>
+        <p>Dates are tentative and follow Bhutan's lunar calendar. We reconfirm them with you before you book.</p>
+      </div>
+
+      <!-- Hidden until the script below runs: without JavaScript the month links still jump down the page. -->
+      <form class="fest-filters" id="festFilters" role="search" aria-label="Filter festivals" hidden>
+        <label class="fest-field fest-field--search">
+          <span>Search</span>
+          <input type="search" name="q" placeholder="Festival, venue or district" autocomplete="off" maxlength="60" />
+        </label>
+        <div class="fest-field">
+          <label id="fest-district-label" for="fest-district">District</label>
+          <select name="district" id="fest-district">
+            <option value="">All districts</option>
+            {districts.map((d) => <option value={d}>{d}</option>)}
+          </select>
+        </div>
+        <div class="fest-field">
+          <label id="fest-type-label" for="fest-type">Type</label>
+          <select name="type" id="fest-type">
+            <option value="">All types</option>
+            {kinds.map((k) => <option value={k}>{k}</option>)}
+          </select>
+        </div>
+        <label class="fest-check">
+          <input type="checkbox" name="thongdrel" value="1" />
+          <span>With thongdrel</span>
+        </label>
+      </form>
+
+      <nav class="fest-months" id="festMonths" aria-label="Months">
+        <a href="#calendar" data-month="" class="fest-all" hidden>All <span>{festivals.length}</span></a>
+        {months.map((m) => (
+          <a href={`#${m.id}`} data-month={m.id}>{m.month.slice(0, 3)}{m.year === 2028 ? ' 2028' : ''} <span>{m.items.length}</span></a>
+        ))}
+      </nav>
+
+      <div class="fest-status" id="festStatus" hidden>
+        <p aria-live="polite"></p>
+        <button type="button">Clear filters</button>
+      </div>
+      <p class="fest-empty" id="festEmpty" hidden>No festivals match those filters. Try a different word, or clear the filters.</p>
+
+      {months.map((m) => (
+        <div class="fest-month" id={m.id}>
+          <h3 class="fest-month-title">{m.month} <span>{m.year}</span></h3>
+          <ul class="fest-list">
+            {m.items.map((f) => {
+              const d = dateBlock(f);
+              const past = hasPassed(f, today);
+              const plan = planFor(f);
+              return (
+                <li
+                  class={`fest-item fest-item--photo${past ? ' is-past' : ''}`}
+                  data-district={f.district}
+                  data-type={f.kind}
+                  data-thongdrel={f.thongdrel ? '1' : ''}
+                  data-search={`${f.name} ${f.place} ${f.district} ${f.kind} ${m.month}`}
+                >
+                  <span class="fest-photo">
+                    <img src={festivalPhotos[f.name].src} alt={festivalPhotos[f.name].caption} width="640" height="440" loading="lazy" decoding="async" />
+                    {past && <span class="fest-passed">Festival Passed</span>}
+                  </span>
+                  <p class="fest-date">
+                    <time datetime={f.start} aria-label={dateLabel(f)}>
+                      <strong>{d.days}</strong>
+                      <span>{d.month} {f.start.slice(0, 4)}</span>
+                    </time>
+                  </p>
+                  <div class="fest-body">
+                    <p class="fest-tags">
+                      <span>{f.kind}</span>
+                      {f.thongdrel && <span class="fest-tag-gold">Thongdrel</span>}
+                    </p>
+                    <h4>{f.name}</h4>
+                    <p class="fest-place">
+                      <PinIcon />
+                      <span>{f.place === f.district ? f.place : `${f.place} · ${f.district}`}</span>
+                    </p>
+                    <p class="fest-about">{f.about}</p>
+                    {past ? (
+                      <p class="fest-trip">This festival has passed</p>
+                    ) : (
+                      <>
+                        <p class="fest-trip">{plan.days.length} Days / {plan.nights} Nights · {tripDates(plan)}</p>
+                        <a href={`/festival-tours/${plan.slug}`} class="about-link" aria-label={`View the ${f.name} itinerary`}>View Itinerary<span class="arrow">→</span></a>
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </div>
   </section>
 
@@ -146,15 +195,14 @@ export const prerender = true;
   <section class="festival-calendar reveal">
     <div class="container">
       <div class="festival-calendar-card">
-        <span class="eyebrow eyebrow--accent">Plan Around The Calendar</span>
+        <span class="eyebrow eyebrow--accent">Take It With You</span>
         <h3>Download The Festival Dates</h3>
-        <p>Bhutan's festival dates follow the lunar calendar and shift every year, so the same Tshechu can fall
-          on different dates from one year to the next. Download our tentative 2026 festival calendar to start
-          shaping your dates, then send us an enquiry to confirm and build a private itinerary around it.</p>
-        <a href="/assets/images/documents/tentative_festival_dates_2026.pdf" class="btn btn-solid-gold"
-          target="_blank" rel="noopener">Download 2026 Festival Dates (PDF)</a>
-        <p class="tour-note">Dates are tentative and confirmed closer to each year by Bhutan's religious
-          calendar — we reconfirm exact dates with you again at the time of booking.</p>
+        <p>The tentative 2027 list from the Association of Bhutanese Tour Operators and the Department of Tourism,
+          updated 14 February 2025.</p>
+        <a href="/assets/images/documents/tentative_festival_dates_2027.pdf" class="btn btn-solid-gold"
+          target="_blank" rel="noopener">Download 2027 Festival Dates (PDF)</a>
+        <p class="tour-note">Dates are tentative and can change with Bhutan's religious calendar — we reconfirm
+          exact dates with you again at the time of booking.</p>
       </div>
     </div>
   </section>
@@ -184,4 +232,115 @@ export const prerender = true;
       </div>
     </div>
   </section>
+  <FormSelects />
 </SiteLayout>
+
+<script>
+  // Instant filtering of the festival calendar. The filters are mirrored in the address bar so a view can be shared.
+  const form = document.getElementById('festFilters') as unknown as HTMLFormElement | null;
+  const monthNav = document.getElementById('festMonths');
+  const status = document.getElementById('festStatus');
+  const empty = document.getElementById('festEmpty');
+
+  if (form && monthNav && status && empty) {
+    const field = (name: string) => form.querySelector(`[name="${name}"]`) as unknown as HTMLInputElement;
+    const q = field('q');
+    const district = field('district');
+    const type = field('type');
+    const thongdrel = field('thongdrel');
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('.fest-month'));
+    const chips = Array.from(monthNav.querySelectorAll<HTMLAnchorElement>('a[data-month]'));
+    const count = status.querySelector('p') as HTMLElement;
+    let month = '';
+
+    // Lower case, no accents or punctuation; "tsechu" is accepted for "tshechu".
+    const clean = (v: string) =>
+      v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/tsechu/g, 'tshechu').replace(/[^a-z0-9]+/g, ' ').trim();
+
+    function apply() {
+      const words = clean(q.value).split(' ').filter(Boolean);
+      const perMonth: Record<string, number> = {};
+      let matched = 0;
+      let shown = 0;
+      groups.forEach((group) => {
+        let visible = 0;
+        group.querySelectorAll<HTMLElement>('.fest-item').forEach((item) => {
+          const text = clean(item.dataset.search ?? '');
+          const ok =
+            words.every((w) => text.includes(w)) &&
+            (!district.value || item.dataset.district === district.value) &&
+            (!type.value || item.dataset.type === type.value) &&
+            (!thongdrel.checked || item.dataset.thongdrel === '1');
+          if (ok) {
+            perMonth[group.id] = (perMonth[group.id] ?? 0) + 1;
+            matched++;
+          }
+          const show = ok && (!month || group.id === month);
+          item.hidden = !show;
+          if (show) visible++;
+        });
+        group.hidden = visible === 0;
+        shown += visible;
+      });
+
+      // Each month button shows how many festivals it would give with the other filters.
+      chips.forEach((chip) => {
+        const id = chip.dataset.month ?? '';
+        const n = id ? (perMonth[id] ?? 0) : matched;
+        const badge = chip.querySelector('span') as HTMLElement;
+        badge.textContent = String(n);
+        chip.classList.toggle('is-active', id === month);
+        chip.classList.toggle('is-empty', n === 0);
+        if (id === month) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      });
+
+      const filtered = Boolean(words.length || district.value || type.value || thongdrel.checked || month);
+      count.textContent = filtered ? `Showing ${shown} of ${document.querySelectorAll('.fest-month .fest-item').length} festivals` : '';
+      status!.hidden = !filtered;
+      empty!.hidden = shown > 0;
+
+      const url = new URL(window.location.href);
+      const values: [string, string][] = [
+        ['q', q.value.trim()],
+        ['month', month],
+        ['district', district.value],
+        ['type', type.value],
+        ['thongdrel', thongdrel.checked ? '1' : ''],
+      ];
+      values.forEach(([k, v]) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k)));
+      history.replaceState(null, '', url);
+    }
+
+    // Start from the address bar.
+    const params = new URLSearchParams(window.location.search);
+    q.value = params.get('q') ?? '';
+    district.value = params.get('district') ?? '';
+    type.value = params.get('type') ?? '';
+    thongdrel.checked = params.get('thongdrel') === '1';
+    month = chips.some((c) => c.dataset.month === params.get('month')) ? (params.get('month') as string) : '';
+
+    [district, type].forEach((el) => el.dispatchEvent(new Event('menu:sync')));
+    form.hidden = false;
+    chips.forEach((chip) => {
+      chip.hidden = false;
+      chip.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = chip.dataset.month ?? '';
+        month = month === id ? '' : id;
+        apply();
+      });
+    });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', apply);
+    form.addEventListener('change', apply);
+    status.querySelector('button')?.addEventListener('click', () => {
+      form.reset();
+      month = '';
+      apply();
+      q.focus();
+    });
+    apply();
+  }
+</script>
+

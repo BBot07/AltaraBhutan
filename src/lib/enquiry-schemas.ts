@@ -56,6 +56,9 @@ const enquiryFields = z.object({
   tour: z.string().trim().max(200).nullish(),
 });
 
+/** Shortest journey we sell, counting the arrival and departure days. */
+export const MIN_TRIP_DAYS = 4;
+
 // Every field is required. The tour-page form (it has a `tour`) asks for arrival and departure dates; the general form for
 // preferred dates in words.
 export const enquirySchema = enquiryFields.superRefine((v, ctx) => {
@@ -76,6 +79,8 @@ export const enquirySchema = enquiryFields.superRefine((v, ctx) => {
   }
   if (v.arrival_date && v.departure_date && v.departure_date < v.arrival_date) {
     ctx.addIssue({ code: 'custom', path: ['departure_date'], message: 'Departure cannot be before arrival.' });
+  } else if (v.arrival_date && v.departure_date && (Date.parse(v.departure_date) - Date.parse(v.arrival_date)) / 86_400_000 < MIN_TRIP_DAYS - 1) {
+    ctx.addIssue({ code: 'custom', path: ['departure_date'], message: `A journey is at least ${MIN_TRIP_DAYS} days. Please choose a later departure.` });
   }
 });
 
