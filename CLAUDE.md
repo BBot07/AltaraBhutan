@@ -63,7 +63,8 @@ forbids commercial use without permission; the user is requesting it. Do not dow
 The six headline festivals (`src/data/signature-festivals.ts`) have guide pages at `/festivals/[slug]`; their cards on
 `/festival-tours` (`SignatureCard.astro`) link there. The Punakha card date is written by hand in `datesOf`.
 `/festival-tours` is server-rendered so festivals fade after their last day (`hasPassed`, Bhutan time); it is listed in
-`sitemap-tours.xml`. The home slider hides them. In dev, `?today=YYYY-MM-DD` previews the faded state.
+`sitemap-tours.xml`. The home slider hides them. Itinerary pages are server-rendered too: once the festival is over they
+show a notice instead of the enquiry form, `/api/enquire` refuses it, and they leave the sitemap. In dev, `?today=YYYY-MM-DD` previews the faded state.
 Static pages are `prerender = true`; anything reading D1 is `prerender = false` and edge-cached 5 minutes via `cachePublic()`.
 
 ## Admin (`/admin`)

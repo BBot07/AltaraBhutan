@@ -4320,3 +4320,8 @@ h1 .gold,h2 .gold,h3 .gold{color:var(--color-accent-gold);}
   .fest-passed{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 16px;background:var(--color-primary-dark);color:var(--color-white);font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;}
   .sig-card.is-past img{filter:grayscale(1) blur(1.5px);opacity:.55;}
   .sig-card.is-past .sig-date{background:#8F8C80;}
+
+  /* Itinerary page of a festival that is over. */
+  .fest-over{margin:0 0 28px;padding:28px 24px;text-align:center;background:var(--color-primary-dark);color:var(--color-white);}
+  .fest-over p{margin:0 0 16px;font-size:14px;line-height:1.7;color:rgba(255,255,255,0.85);}
+  .fest-over .fest-over-title{margin-bottom:8px;font-family:var(--font-display);font-size:30px;text-transform:uppercase;color:var(--color-accent-gold);}

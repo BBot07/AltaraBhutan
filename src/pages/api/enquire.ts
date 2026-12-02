@@ -11,7 +11,7 @@ import { formatDate } from '../../lib/text';
 import { PARTNER_TYPES, PURPOSES, enquirySchema, partnerSchema } from '../../lib/enquiry-schemas';
 import { verifyTurnstile } from '../../lib/turnstile';
 import { notifyEnquiry } from '../../lib/notify';
-import { dateLabel, festivals } from '../../data/festivals-2027';
+import { dateLabel, festivals, hasPassed } from '../../data/festivals-2027';
 import { festivalSlug, planFor } from '../../data/festival-itineraries';
 
 export const prerender = false;
@@ -111,6 +111,9 @@ export const POST: APIRoute = async ({ request }) => {
 
     // Festival journeys have fixed dates: whatever the browser sent, the itinerary's own arrival and departure are used.
     const fixed = festivals.find((f) => festivalSlug(f) === fields.tour);
+    if (fixed && hasPassed(fixed)) {
+      return json({ ok: false, message: 'Sorry, that festival has already taken place. Please choose an upcoming festival.' }, 400);
+    }
     if (fixed) {
       const days = planFor(fixed).days;
       fields.arrival_date = days[0].date;

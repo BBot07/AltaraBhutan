@@ -1,28 +1,33 @@
 ---
-// One festival's itinerary (static). Content comes from src/data/festivals-2027.ts and festival-itineraries.ts.
+// One festival's itinerary (rendered on the server, cached 5 minutes, so it can tell when the festival has passed). Content comes from src/data/festivals-2027.ts and festival-itineraries.ts.
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import HeroMist from '../../components/HeroMist.astro';
 import Check from '../../components/Check.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
-import { dateLabel } from '../../data/festivals-2027';
+import { bhutanToday, dateLabel, hasPassed } from '../../data/festivals-2027';
+import { cachePublic } from '../../lib/cache';
 import { festivalPhotos } from '../../data/festival-photos';
 import { plans, shortDate, tripDates, type Plan } from '../../data/festival-itineraries';
 
-export const prerender = true;
+export const prerender = false;
 
-export function getStaticPaths() {
-  return plans.map((plan) => ({ params: { slug: plan.slug }, props: { plan } }));
-}
-
-const { plan } = Astro.props as { plan: Plan };
+const plan: Plan | undefined = plans.find((p) => p.slug === Astro.params.slug);
+if (!plan) return Astro.rewrite('/404');
+cachePublic(Astro);
+// Local preview only: add ?today=2027-03-25 to see the page as it will look on that day.
+const preview = import.meta.env.DEV ? Astro.url.searchParams.get('today') : null;
+const today = preview && /^\d{4}-\d{2}-\d{2}$/.test(preview) ? preview : bhutanToday();
 const f = plan.festival;
+const past = hasPassed(f, today);
 const photo = festivalPhotos[f.name];
 const when = dateLabel(f);
 const duration = `${plan.days.length} Days / ${plan.nights} Nights`;
 const title = `${f.name} ${f.start.slice(0, 4)} Itinerary — Altara Bhutan`;
 const description = `${f.name} at ${f.place}, ${when}: a private ${plan.days.length}-day Bhutan itinerary with dated day-by-day plans.`;
 const index = plans.indexOf(plan);
-const nearby = [plans[index - 1], plans[index + 1], plans[index + 2]].filter(Boolean).slice(0, 3);
+// Suggest the next festivals that are still to come.
+const ahead = plans.filter((p) => p !== plan && !hasPassed(p.festival, today));
+const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index), ...ahead]).filter((p, i, all) => all.indexOf(p) === i).slice(0, 3);
 ---
 
 <SiteLayout title={title} description={description} image={photo.hero}>
@@ -42,6 +47,14 @@ const nearby = [plans[index - 1], plans[index + 1], plans[index + 2]].filter(Boo
         <h2>Day By <span class="gold">Day</span></h2>
         <p>{f.about}</p>
       </div>
+
+      {past && (
+        <div class="fest-over" role="status">
+          <p class="fest-over-title">Festival Passed</p>
+          <p>{f.name} took place on {when}. The itinerary below is kept for reference and can no longer be booked.</p>
+          <a href="/festival-tours#calendar" class="btn btn-solid-gold">See Upcoming Festivals</a>
+        </div>
+      )}
 
       <dl class="fest-summary">
         <div><dt>Festival Dates</dt><dd>{when}</dd></div>
@@ -88,41 +101,45 @@ const nearby = [plans[index - 1], plans[index + 1], plans[index + 2]].filter(Boo
     </div>
   </section>
 
-  <section class="tour-enquire" id="enquire">
-    <div class="container">
-      <div class="tour-enquire-card">
-        <span class="eyebrow eyebrow--accent">Enquire About This Journey</span>
-        <h2>{f.name}</h2>
-        <p class="enquire-form-lede">Tell us who is travelling and we will reply with availability and pricing for {tripDates(plan)}.</p>
-        <EnquiryForm tour={{ slug: plan.slug, title: `${f.name} (${when})` }} idPrefix="tour" anchor="enquiry-form" submitLabel="Submit Enquiry" fixedDates={{ arrival: plan.days[0].date, departure: plan.days[plan.days.length - 1].date }} />
+  {!past && (
+    <section class="tour-enquire" id="enquire">
+      <div class="container">
+        <div class="tour-enquire-card">
+          <span class="eyebrow eyebrow--accent">Enquire About This Journey</span>
+          <h2>{f.name}</h2>
+          <p class="enquire-form-lede">Tell us who is travelling and we will reply with availability and pricing for {tripDates(plan)}.</p>
+          <EnquiryForm tour={{ slug: plan.slug, title: `${f.name} (${when})` }} idPrefix="tour" anchor="enquiry-form" submitLabel="Submit Enquiry" fixedDates={{ arrival: plan.days[0].date, departure: plan.days[plan.days.length - 1].date }} />
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
-  <section class="fest-cal fest-more">
-    <div class="container">
-      <div class="festival-head"><h2>More <span class="gold">Festivals</span></h2></div>
-      <ul class="fest-list">
-        {nearby.map((p) => (
-          <li class="fest-item fest-item--photo">
-            <span class="fest-photo">
-              <img src={festivalPhotos[p.festival.name].src} alt={festivalPhotos[p.festival.name].caption} width="640" height="440" loading="lazy" decoding="async" />
-              <span class="up-caption" aria-hidden="true">{festivalPhotos[p.festival.name].caption}</span>
-            </span>
-            <p class="fest-date">
-              <time datetime={p.festival.start}>
-                <strong>{shortDate(p.festival.start).day} {shortDate(p.festival.start).month}</strong>
-                <span>{shortDate(p.festival.start).year}</span>
-              </time>
-            </p>
-            <div class="fest-body">
-              <h3>{p.festival.name}</h3>
-              <p class="fest-place">{p.festival.place}</p>
-              <a href={`/festival-tours/${p.slug}`} class="about-link" aria-label={`View the ${p.festival.name} itinerary`}>View Itinerary<span class="arrow">→</span></a>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+  {nearby.length > 0 && (
+    <section class="fest-cal fest-more">
+      <div class="container">
+        <div class="festival-head"><h2>More <span class="gold">Festivals</span></h2></div>
+        <ul class="fest-list">
+          {nearby.map((p) => (
+            <li class="fest-item fest-item--photo">
+              <span class="fest-photo">
+                <img src={festivalPhotos[p.festival.name].src} alt={festivalPhotos[p.festival.name].caption} width="640" height="440" loading="lazy" decoding="async" />
+                <span class="up-caption" aria-hidden="true">{festivalPhotos[p.festival.name].caption}</span>
+              </span>
+              <p class="fest-date">
+                <time datetime={p.festival.start}>
+                  <strong>{shortDate(p.festival.start).day} {shortDate(p.festival.start).month}</strong>
+                  <span>{shortDate(p.festival.start).year}</span>
+                </time>
+              </p>
+              <div class="fest-body">
+                <h3>{p.festival.name}</h3>
+                <p class="fest-place">{p.festival.place}</p>
+                <a href={`/festival-tours/${p.slug}`} class="about-link" aria-label={`View the ${p.festival.name} itinerary`}>View Itinerary<span class="arrow">→</span></a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 </SiteLayout>

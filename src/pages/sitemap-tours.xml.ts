@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getPublishedPosts, getPublishedTours } from '../lib/db';
+import { hasPassed } from '../data/festivals-2027';
+import { plans } from '../data/festival-itineraries';
 
 export const prerender = false;
 
@@ -12,6 +14,8 @@ export const GET: APIRoute = async ({ site }) => {
     { path: '/tours', lastmod: latest ?? new Date().toISOString() },
     { path: '/gallery', lastmod: latest ?? new Date().toISOString() },
     { path: '/festival-tours', lastmod: new Date().toISOString() },
+    // Itineraries for festivals still to come.
+    ...plans.filter((p) => !hasPassed(p.festival)).map((p) => ({ path: `/festival-tours/${p.slug}`, lastmod: new Date().toISOString() })),
     ...tours.filter((t) => t.has_page).map((t) => ({ path: `/tours/${t.slug}`, lastmod: t.updated_at })),
     ...posts.filter((p) => p.body_html).map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.updated_at })),
   ];
