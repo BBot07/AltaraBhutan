@@ -15,7 +15,8 @@ interface Props {
 }
 
 const { title, description, image = '/assets/images/image/taktshang.webp', noindex = false, jsonLd = [] } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// Never with a trailing slash (static pages report one while they are being built).
+const canonical = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site);
 const ogImage = new URL(image, Astro.site).toString();
 ---
 

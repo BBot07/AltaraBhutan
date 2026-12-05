@@ -79,6 +79,11 @@ Each itinerary day has: title, driving duration, elevation, description, attract
 
 ## Gotchas
 
+- **One address per page, no trailing slash**: `trailingSlash: 'never'` (`astro.config.mjs`) with assets `html_handling:
+  "drop-trailing-slash"` (`wrangler.jsonc`); `SiteLayout` strips it from the canonical. Link without a slash. `/tours`,
+  `/gallery` and `/festival-tours` are listed only in `sitemap-tours.xml`. `astro dev` does not show these redirects;
+  test redirects with `npm run build` then `npx wrangler dev`.
+
 - `public/script.js` must use **absolute** asset paths (`/assets/...`): pages live at `/tours/x` and `/blog/x`, where relative
   paths break (this made the header logo vanish on scroll once).
 - SVG `<path title>` is allowed via a type shim in `src/env.d.ts` (the original map script reads it).
