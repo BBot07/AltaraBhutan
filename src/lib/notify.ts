@@ -4,10 +4,10 @@
 //   RESEND_API_KEY      Worker secret (not set = emails are skipped and a log line is written)
 //   ENQUIRY_FROM_EMAIL  optional, e.g. "Altara Bhutan <enquiries@altarabhutan.com>" (needs the domain verified in Resend).
 //                       The default sender only delivers to the Resend account's own email address.
-//   ENQUIRY_TO_EMAIL    optional, defaults to the owner's inbox below.
+//   ENQUIRY_TO_EMAIL    optional, defaults to the address below.
 import { env } from 'cloudflare:workers';
 
-const DEFAULT_TO = 'Basanbt07@gmail.com';
+const DEFAULT_TO = 'hello@altarabhutan.com';
 const DEFAULT_FROM = 'Altara Bhutan <onboarding@resend.dev>';
 
 interface MailEnv {

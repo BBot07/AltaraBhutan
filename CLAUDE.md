@@ -185,13 +185,14 @@ Summary of the work done in the long working session after the rebuild (newest i
 1. `TURNSTILE_SECRET_KEY` was missing on the live Worker, so `/api/enquire` refused every submission (nothing saved, nothing emailed).
 2. `ENQUIRY_FROM_EMAIL` was unset, so mail went from `onboarding@resend.dev`, which Resend only delivers to the Resend account's own address. A failed send is only logged; the visitor still sees "Thank you".
 
-Current config (plain vars in `wrangler.jsonc`, applied on deploy): from `Altara Bhutan <enquiries@altarabhutan.com>` (domain verified in Resend), to `basanbt07@gmail.com`. To receive enquiries at `hello@altarabhutan.com` instead, change `ENQUIRY_TO_EMAIL` and run `npm run deploy`. Secrets (`RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `AUTH_SECRET`) live in Cloudflare only.
+Current config (plain vars in `wrangler.jsonc`, applied on deploy): from `Altara Bhutan <enquiries@altarabhutan.com>` (domain verified in Resend), to `hello@altarabhutan.com` (Zoho mailbox; changed 2026-12-05 from the owner's Gmail, takes effect on deploy). To change the recipient, edit `ENQUIRY_TO_EMAIL` and run `npm run deploy`. Secrets (`RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `AUTH_SECRET`) live in Cloudflare only.
 
 **Diagnosing the forms:** `GET https://altarabhutan.com/api/enquire` reports `turnstileSecret`, `resendKey`, `database` (booleans only). Every submission is saved in D1 first (`/admin/enquiries`); if no email arrives, check Resend's Logs page or `npx wrangler tail` for `[notify] Resend refused the email (HTTP ...)`. The automated Chrome session cannot pass Turnstile (error 300010), so test the live form in a normal browser.
 
 **Google Search Console:** verified. The `google-site-verification` meta tag is in `src/layouts/SiteLayout.astro`; keep it. `public/robots.txt` is cleaned up and lists `sitemap-index.xml` and `sitemap-tours.xml`.
 
-**Workflow:** test locally with `npm run dev`, then `git commit`, `npm run deploy` (updates the live site) and `git push` (GitHub backup only). Deploy changes code only; content added in the local admin does not reach the live database.
+**Workflow:** test locally with `npm run dev`, then `git commit`, `npm run deploy` (updates the live site) and `git push` (GitHub; seen on 2026-12-02 to be followed by a second Cloudflare version, so a push probably
+redeploys the site by itself: treat it as publishing until Settings > Build has been checked). Deploy changes code only; content added in the local admin does not reach the live database.
 
 ### Open to-do
 - [ ] **Add the www to root redirect** (not done yet). `https://www.altarabhutan.com/` currently returns 200 and serves a duplicate site (canonical tags already point to the root domain, so it is low risk). Middleware cannot fix it because prerendered pages bypass the Worker. Fix in the Cloudflare dashboard: `altarabhutan.com` > Rules > Redirect Rules, hostname equals `www.altarabhutan.com`, dynamic redirect to `concat("https://altarabhutan.com", http.request.uri.path)`, 301, preserve query string. Test: `curl -sI https://www.altarabhutan.com/about` should return 301.
