@@ -77,6 +77,12 @@ cost), Categories (add/edit/delete; only empty ones can be deleted), Videos (pas
 Photos can be a path under `/assets/images/image/`, an https URL, or an upload (stored in R2, served from `/media/uploads/…`).
 Each itinerary day has: title, driving duration, elevation, description, attractions (one per line) and overnight.
 
+## SEO
+
+`SiteLayout` adds the business JSON-LD (`src/data/business.ts`; update it with the footer) to every indexable page and
+trims long meta descriptions (`src/lib/meta.ts`). Itinerary pages carry `Event` data, guide pages breadcrumbs.
+Keep titles within about 62 characters.
+
 ## Gotchas
 
 - **One address per page, no trailing slash**: `trailingSlash: 'never'` (`astro.config.mjs`) with assets `html_handling:

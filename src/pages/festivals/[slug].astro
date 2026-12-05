@@ -19,11 +19,22 @@ const { festival: s } = Astro.props as { festival: SignatureFestival };
 const events = eventsOf(s);
 const index = signatureFestivals.indexOf(s);
 const others = [1, 2, 3].map((n) => signatureFestivals[(index + n) % signatureFestivals.length]);
-const title = `${s.title} 2027 — Festival Guide | Altara Bhutan`;
-const description = `${s.title} at ${s.place}, ${datesOf(s)}. ${s.card}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Festival Tours', item: new URL('/festival-tours', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: s.title, item: new URL(`/festivals/${s.slug}`, Astro.site).toString() },
+    ],
+  },
+];
+const title = `${s.title} 2027 | Altara Bhutan`;
+const description = `${s.title}, ${datesOf(s)}. ${s.card}`;
 ---
 
-<SiteLayout title={title} description={description} image={s.image}>
+<SiteLayout title={title} description={description} image={s.image} jsonLd={jsonLd}>
   <section class="hero hero--page hero--tour" style={`background-image:url('${s.image}');background-position:${s.imagePosition ?? 'center 40%'};`}>
     <div class="hero-content">
       <span class="hero-tour-badge">{datesOf(s)}</span>

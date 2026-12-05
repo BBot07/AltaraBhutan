@@ -32,7 +32,7 @@ const jsonLd = [
 ];
 ---
 
-<SiteLayout title={`${post.title} — Altara Bhutan`} description={description} image={post.cover_image_url} jsonLd={jsonLd}>
+<SiteLayout title={post.title.length > 46 ? post.title : `${post.title} — Altara Bhutan`} description={description} image={post.cover_image_url} jsonLd={jsonLd}>
   <section class="hero hero--page hero--center" style={`background-image:url('${post.cover_image_url}');background-position:${post.hero_position};`}>
     <div class="hero-content">
       <h1>

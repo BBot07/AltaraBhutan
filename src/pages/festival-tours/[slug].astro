@@ -27,10 +27,38 @@ const description = `${f.name} at ${f.place}, ${when}: a private ${plan.days.len
 const index = plans.indexOf(plan);
 // Suggest the next festivals that are still to come.
 const ahead = plans.filter((p) => p !== plan && !hasPassed(p.festival, today));
+// Event details for search engines. Organised by others, so no organiser or offer is claimed.
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: `${f.name} ${f.start.slice(0, 4)}`,
+    description: `${f.about} Dates are tentative and follow Bhutan's lunar calendar.`,
+    startDate: f.start,
+    endDate: f.also ?? f.end ?? f.start,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: {
+      '@type': 'Place',
+      name: f.place,
+      address: { '@type': 'PostalAddress', addressRegion: f.district, addressCountry: 'BT' },
+    },
+    url: new URL(`/festival-tours/${plan.slug}`, Astro.site).toString(),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Festival Tours', item: new URL('/festival-tours', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: f.name, item: new URL(`/festival-tours/${plan.slug}`, Astro.site).toString() },
+    ],
+  },
+];
 const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index), ...ahead]).filter((p, i, all) => all.indexOf(p) === i).slice(0, 3);
 ---
 
-<SiteLayout title={title} description={description} image={photo.hero}>
+<SiteLayout title={title} description={description} image={photo.hero} jsonLd={jsonLd}>
   <section class="hero hero--page hero--tour" style={`background-image:url('${photo.hero}');background-position:center 40%;`}>
     <div class="hero-content">
       <span class="hero-tour-badge">{duration}</span>
