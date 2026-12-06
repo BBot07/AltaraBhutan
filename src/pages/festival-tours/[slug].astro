@@ -3,6 +3,7 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import HeroMist from '../../components/HeroMist.astro';
 import Check from '../../components/Check.astro';
+import FestivalCard from '../../components/FestivalCard.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import { bhutanToday, dateLabel, hasPassed } from '../../data/festivals-2027';
 import { cachePublic } from '../../lib/cache';
@@ -55,7 +56,7 @@ const jsonLd = [
     ],
   },
 ];
-const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index), ...ahead]).filter((p, i, all) => all.indexOf(p) === i).slice(0, 3);
+const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index), ...ahead]).filter((p, i, all) => all.indexOf(p) === i).slice(0, 12);
 ---
 
 <SiteLayout title={title} description={description} image={photo.hero} jsonLd={jsonLd}>
@@ -143,29 +144,25 @@ const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index)
   )}
 
   {nearby.length > 0 && (
-    <section class="fest-cal fest-more">
+    <section class="up-fest">
       <div class="container">
-        <div class="festival-head"><h2>More <span class="gold">Festivals</span></h2></div>
-        <ul class="fest-list">
-          {nearby.map((p) => (
-            <li class="fest-item fest-item--photo">
-              <span class="fest-photo">
-                <img src={festivalPhotos[p.festival.name].src} alt={festivalPhotos[p.festival.name].caption} width="640" height="440" loading="lazy" decoding="async" />
-                <span class="up-caption" aria-hidden="true">{festivalPhotos[p.festival.name].caption}</span>
-              </span>
-              <p class="fest-date">
-                <time datetime={p.festival.start}>
-                  <strong>{shortDate(p.festival.start).day} {shortDate(p.festival.start).month}</strong>
-                  <span>{shortDate(p.festival.start).year}</span>
-                </time>
-              </p>
-              <div class="fest-body">
-                <h3>{p.festival.name}</h3>
-                <p class="fest-place">{p.festival.place}</p>
-                <a href={`/festival-tours/${p.slug}`} class="about-link" aria-label={`View the ${p.festival.name} itinerary`}>View Itinerary<span class="arrow">→</span></a>
-              </div>
-            </li>
-          ))}
+        <div class="up-head">
+          <div>
+            <span class="eyebrow eyebrow--accent">Festival Calendar</span>
+            <h2>More <span class="gold">Festivals</span></h2>
+          </div>
+          <div class="up-controls">
+            <a href="/festival-tours#calendar" class="about-link">Full Calendar<span class="arrow">→</span></a>
+            <button type="button" class="slider-arrow prev" id="upFestPrev" aria-label="Previous festivals">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+            <button type="button" class="slider-arrow next" id="upFestNext" aria-label="Next festivals">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+            </button>
+          </div>
+        </div>
+        <ul class="up-track" id="upFestTrack">
+          {nearby.map((p) => <FestivalCard festival={p.festival} />)}
         </ul>
       </div>
     </section>

@@ -130,6 +130,13 @@ export const POST: APIRoute = async ({ request }) => {
       const tour = await getTourBySlug(input.tour);
       tourId = tour?.id ?? null; // an unknown or draft tour is simply not linked
       tourTitle = tour?.title ?? '';
+      // A tour's dates must cover its whole itinerary (the date picker enforces this too).
+      if (tour && input.arrival_date && input.departure_date) {
+        const days = (Date.parse(input.departure_date) - Date.parse(input.arrival_date)) / 86_400_000 + 1;
+        if (days < tour.duration_days) {
+          return json({ ok: false, errors: { departure_date: `This itinerary is ${tour.duration_days} days long. Please choose dates that cover all ${tour.duration_days} days.` } }, 400);
+        }
+      }
     }
     // Festival itinerary pages send a festival slug instead of a database tour: name it in the subject and message.
     const festival = tourId ? undefined : festivals.find((f) => festivalSlug(f) === input.tour);

@@ -355,7 +355,7 @@ const sectionNav = [
         <p class="enquire-form-lede">
           Fill out the form below and one of our travel designers will get back to you with availability and pricing for {tour.title} — or reach us directly on WhatsApp or email.
         </p>
-        <EnquiryForm tour={{ slug: tour.slug, title: tour.title }} idPrefix="tour" anchor="enquiry-form" submitLabel="Submit Enquiry" />
+        <EnquiryForm tour={{ slug: tour.slug, title: tour.title }} tripDays={tour.itinerary.length || tour.duration_days} idPrefix="tour" anchor="enquiry-form" submitLabel="Submit Enquiry" />
         <div class="tour-enquire-quick">
           <a href="https://wa.me/97517590787" class="btn btn-outline-green" target="_blank" rel="noopener">WhatsApp Us</a>
           <a href="mailto:hello@altarabhutan.com" class="tour-enquire-email">

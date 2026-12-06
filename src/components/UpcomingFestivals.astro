@@ -2,10 +2,8 @@
 // Home page slider of every festival that has not finished yet, soonest first. The page is rendered on the server
 // (cached 5 minutes), so past festivals drop off by themselves; when none are left the section is not shown.
 // Swiping and scrolling work without JavaScript; script.js wires the arrows.
-import { dateBlock, dateLabel, festivals, hasPassed } from '../data/festivals-2027';
-import { festivalSlug } from '../data/festival-itineraries';
-import { festivalPhotos } from '../data/festival-photos';
-import PinIcon from './PinIcon.astro';
+import { festivals, hasPassed } from '../data/festivals-2027';
+import FestivalCard from './FestivalCard.astro';
 
 const upcoming = festivals
   .filter((f) => !hasPassed(f))
@@ -42,36 +40,7 @@ const upcoming = festivals
         </div>
 
         <ul class="up-track" id="upFestTrack">
-          {upcoming.map((f) => {
-            const d = dateBlock(f);
-            const photo = festivalPhotos[f.name];
-            return (
-              <li class="up-card">
-                <a href={`/festival-tours/${festivalSlug(f)}`}>
-                  {photo && (
-                    <span class="up-photo">
-                      <img src={photo.src} alt={photo.caption} width="640" height="440" loading="lazy" decoding="async" />
-                    </span>
-                  )}
-                  <time class="up-date" datetime={f.start} aria-label={dateLabel(f)}>
-                    <strong>{d.days}</strong>
-                    <span>
-                      {d.month} {f.start.slice(0, 4)}
-                    </span>
-                  </time>
-                  <span class="up-body">
-                    <span class="up-kind">{f.kind}</span>
-                    <span class="up-name">{f.name}</span>
-                    <span class="up-place">
-                      <PinIcon />
-                      <span>{f.place === f.district ? f.place : `${f.place} · ${f.district}`}</span>
-                    </span>
-                    <span class="up-more">View Itinerary →</span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
+          {upcoming.map((f) => <FestivalCard festival={f} />)}
         </ul>
       </div>
     </section>

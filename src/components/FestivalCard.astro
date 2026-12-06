@@ -1,0 +1,40 @@
+---
+// Upcoming-festival card: photo, gold date bar, type, name, pin and location. Shared by the home page slider
+// (UpcomingFestivals.astro) and the "More Festivals" row on every itinerary page. Renders an <li class="up-card">.
+import { dateBlock, dateLabel, type Festival } from '../data/festivals-2027';
+import { festivalSlug } from '../data/festival-itineraries';
+import { festivalPhotos } from '../data/festival-photos';
+import PinIcon from './PinIcon.astro';
+
+interface Props {
+  festival: Festival;
+}
+const { festival: f } = Astro.props;
+const d = dateBlock(f);
+const photo = festivalPhotos[f.name];
+---
+
+<li class="up-card">
+  <a href={`/festival-tours/${festivalSlug(f)}`}>
+    {
+      photo && (
+        <span class="up-photo">
+          <img src={photo.src} alt={photo.caption} width="640" height="440" loading="lazy" decoding="async" />
+        </span>
+      )
+    }
+    <time class="up-date" datetime={f.start} aria-label={dateLabel(f)}>
+      <strong>{d.days}</strong>
+      <span>{d.month} {f.start.slice(0, 4)}</span>
+    </time>
+    <span class="up-body">
+      <span class="up-kind">{f.kind}</span>
+      <span class="up-name">{f.name}</span>
+      <span class="up-place">
+        <PinIcon />
+        <span>{f.place === f.district ? f.place : `${f.place} · ${f.district}`}</span>
+      </span>
+      <span class="up-more">View Itinerary →</span>
+    </span>
+  </a>
+</li>

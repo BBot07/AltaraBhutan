@@ -14,9 +14,11 @@ interface Props {
   submitLabel?: string;
   /** Festival journeys: arrival and departure (ISO) are set by the itinerary and cannot be changed. */
   fixedDates?: { arrival: string; departure: string };
+  /** Tour pages: days covered by the day-by-day itinerary. The date picker highlights this many days from the arrival date. */
+  tripDays?: number;
 }
 
-const { tour, idPrefix = 'enquire', anchor = 'enquiry-form', submitLabel = 'Send Enquiry', fixedDates } = Astro.props;
+const { tour, idPrefix = 'enquire', anchor = 'enquiry-form', submitLabel = 'Send Enquiry', fixedDates, tripDays } = Astro.props;
 const pretty = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const fixedLength = fixedDates ? (Date.parse(fixedDates.departure) - Date.parse(fixedDates.arrival)) / 86_400_000 + 1 : 0;
 const id = (name: string) => `${idPrefix}-${name}`;
@@ -77,7 +79,7 @@ const id = (name: string) => `${idPrefix}-${name}`;
             </div>
           ) : (
             // Without JavaScript these are two date inputs; the script below turns them into one range calendar.
-            <div class="form-row" data-date-range data-min-days={MIN_TRIP_DAYS}>
+            <div class="form-row" data-date-range data-min-days={MIN_TRIP_DAYS} data-trip-days={tripDays && tripDays >= MIN_TRIP_DAYS ? tripDays : ''}>
               <div class="form-field">
                 <label for={id('arrival')}>Arrival Date <span class="req" aria-hidden="true">*</span></label>
                 <input type="date" id={id('arrival')} name="arrival_date" required />
@@ -190,6 +192,7 @@ const id = (name: string) => `${idPrefix}-${name}`;
   const pad = (n: number) => String(n).padStart(2, '0');
   const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
   // Inclusive of both days: 10 to 13 April is 4 days.
+  const addDays = (v: string, n: number) => new Date(Date.parse(`${v}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
   const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
   const short = (v: string) => {
     const [y, m, d] = v.split('-').map(Number);
@@ -205,7 +208,8 @@ const id = (name: string) => `${idPrefix}-${name}`;
   document.querySelectorAll<HTMLElement>('[data-date-range]').forEach((row) => {
     const arrival = row.querySelector('input[name="arrival_date"]') as HTMLInputElement;
     const departure = row.querySelector('input[name="departure_date"]') as HTMLInputElement;
-    const minDays = Number(row.dataset.minDays) || 4;
+    const tripDays = Number(row.dataset.tripDays) || 0; // days of the itinerary being enquired about (0 on general forms)
+    const minDays = tripDays || Number(row.dataset.minDays) || 4;
 
     Array.from(row.children).forEach((c) => ((c as HTMLElement).hidden = true));
     // A hidden input can't be validated by the browser, so the form-submit check below handles "required" instead.
@@ -221,7 +225,7 @@ const id = (name: string) => `${idPrefix}-${name}`;
       '<button type="button" class="range-trigger" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg><span></span></button>' +
       '<div class="range-pop" role="dialog" aria-label="Choose your travel dates" hidden></div></div>' +
       '<div class="range-summary" hidden></div>' +
-      '<span class="range-help">Pick your arrival and departure dates on the calendar</span>';
+      `<span class="range-help">${tripDays ? `Pick your arrival date: the ${tripDays} days of this itinerary are highlighted` : 'Pick your arrival and departure dates on the calendar'}</span>`;
     row.appendChild(field);
 
     const trigger = field.querySelector('.range-trigger') as HTMLButtonElement;
@@ -244,7 +248,7 @@ const id = (name: string) => `${idPrefix}-${name}`;
         return `<strong>${plural(days, 'day')}</strong> / ${plural(days - 1, 'night')}`;
       }
       if (start && to > start) return plural(daysBetween(start, to), 'day');
-      return `Minimum stay: ${minDays} days`;
+      return tripDays ? `This itinerary: ${tripDays} days` : `Minimum stay: ${minDays} days`;
     };
 
     // Colours the range without rebuilding the calendar, so keyboard focus and hover stay put.
@@ -260,10 +264,20 @@ const id = (name: string) => `${idPrefix}-${name}`;
       (pop.querySelector('.range-count') as HTMLElement).innerHTML = countText();
     }
 
+    const hintText = () => {
+      if (!start) return tripDays ? `Select your arrival date: ${tripDays} days are highlighted` : 'Select your arrival date';
+      if (!end) return `Now select your departure date (minimum ${minDays} days)`;
+      if (tripDays) {
+        const days = daysBetween(start, end);
+        return days === tripDays ? `Your ${tripDays}-day itinerary is highlighted. Click a later date to stay longer, or press Done.` : `${days} days selected. Click a later date to change, or press Done.`;
+      }
+      return 'Dates selected';
+    };
+
     function render() {
       let html =
         `<div class="range-head"><button type="button" class="range-nav" data-nav="-1" aria-label="Previous month" ${view <= thisMonth() ? 'disabled' : ''}>${arrow('M15 5l-7 7 7 7')}</button>` +
-        `<div class="range-hint" aria-live="polite">${!start ? 'Select your arrival date' : !end ? `Now select your departure date (minimum ${minDays} days)` : 'Dates selected'}</div>` +
+        `<div class="range-hint" aria-live="polite">${hintText()}</div>` +
         `<button type="button" class="range-nav" data-nav="1" aria-label="Next month">${arrow('M9 5l7 7-7 7')}</button></div><div class="range-months">`;
       for (let m = 0; m < perView(); m++) {
         const first = new Date(view.getFullYear(), view.getMonth() + m, 1);
@@ -334,6 +348,20 @@ const id = (name: string) => `${idPrefix}-${name}`;
         render();
       } else if (day && !day.disabled) {
         const picked = day.dataset.date ?? '';
+        if (tripDays) {
+          // Itinerary page: the first click fills in the whole itinerary; a click on a later date adds extra days.
+          const last = addDays(start || picked, tripDays - 1);
+          if (start && picked >= last && picked > start) end = picked;
+          else {
+            start = picked;
+            end = addDays(picked, tripDays - 1);
+          }
+          hover = '';
+          commit();
+          render();
+          (pop.querySelector(`[data-date="${picked}"]`) as HTMLElement | null)?.focus();
+          return;
+        }
         if (start && !end && picked === start) return;
         if (!start || end || picked < start) {
           start = picked;

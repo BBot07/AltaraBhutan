@@ -56,7 +56,8 @@ per town; Jomolhari and Tour of the Dragon have their own plans; a new festival 
 follow the festival dates. `/api/enquire` recognises these slugs. Drive times and elevations there are approximate.
 Every package is at least 4 days (`MIN_TRIP_DAYS` in `enquiry-schemas.ts`; `update-min-4-days.sql` extended the two 3-day
 tours and must be re-run after re-seeding). Tour-page enquiries use one range calendar (4-day minimum, also checked on the
-server). Festival enquiries have fixed arrival and departure dates, which the server sets itself.
+server). Festival enquiries have fixed arrival and departure dates, which the server sets itself. On a tour page the picker
+highlights the itinerary's whole length from the arrival date (`tripDays`); shorter stays are refused by the server too.
 Festival photos: `src/data/festival-photos.ts` (card copy, hero original and an honest caption per festival), used by the
 home page slider (`UpcomingFestivals.astro`), the calendar and the itinerary pages. The Department of Tourism Brand Centre
 forbids commercial use without permission; the user is requesting it. Do not download from it before that.
