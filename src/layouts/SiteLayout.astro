@@ -5,6 +5,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { business } from '../data/business';
 import { metaDescription } from '../lib/meta';
+import backendCss from '../../public/backend.css?raw';
 
 interface Props {
   title: string;
@@ -14,9 +15,11 @@ interface Props {
   noindex?: boolean;
   /** JSON-LD objects to embed. */
   jsonLd?: object[];
+  /** An image to fetch early (the page's main hero photo). */
+  preloadImage?: string;
 }
 
-const { title, description, image = '/assets/images/image/taktshang.webp', noindex = false, jsonLd = [] } = Astro.props;
+const { title, description, image = '/assets/images/image/taktshang.webp', noindex = false, jsonLd = [], preloadImage } = Astro.props;
 // Never with a trailing slash (static pages report one while they are being built).
 const canonical = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site);
 const ogImage = new URL(image, Astro.site).toString();
@@ -46,19 +49,22 @@ const structured = noindex ? jsonLd : [business(Astro.site!), ...jsonLd];
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Josefin+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fonts load without blocking the first paint (text shows in a fallback font until they arrive). -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Josefin+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Josefin+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Josefin+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" /></noscript>
 
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/backend.css" />
+    <style is:inline set:html={backendCss}></style>
     {structured.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
   </head>
   <body>
     <SiteHeader />
-    <slot />
+    <main id="main">
+      <slot />
+    </main>
     <SiteFooter />
-    <script is:inline src="/script.js"></script>
+    <script is:inline src="/script.js" defer></script>
   </body>
 </html>

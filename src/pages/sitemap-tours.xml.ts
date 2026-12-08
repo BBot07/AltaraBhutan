@@ -14,6 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
     { path: '/tours', lastmod: latest ?? new Date().toISOString() },
     { path: '/gallery', lastmod: latest ?? new Date().toISOString() },
     { path: '/festival-tours', lastmod: new Date().toISOString() },
+    { path: '/festival-calendar', lastmod: new Date().toISOString() },
     // Itineraries for festivals still to come.
     ...plans.filter((p) => !hasPassed(p.festival)).map((p) => ({ path: `/festival-tours/${p.slug}`, lastmod: new Date().toISOString() })),
     ...tours.filter((t) => t.has_page).map((t) => ({ path: `/tours/${t.slug}`, lastmod: t.updated_at })),

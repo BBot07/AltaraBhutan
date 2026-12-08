@@ -20,7 +20,7 @@ export default defineConfig({
   integrations: [
     // Keep private/admin routes out of the sitemap, and the listings that /sitemap-tours.xml already carries.
     sitemap({
-      filter: (page) => !page.includes('/admin') && !['/tours', '/gallery', '/festival-tours'].includes(new URL(page).pathname.replace(/\/$/, '')),
+      filter: (page) => !page.includes('/admin') && !['/tours', '/gallery', '/festival-tours', '/festival-calendar'].includes(new URL(page).pathname.replace(/\/$/, '')),
     }),
   ],
 

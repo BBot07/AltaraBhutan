@@ -269,11 +269,12 @@
     transition:background .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease);
     border:1px solid transparent;
   }
+  /* Deeper gold (#8B6B3D) so the white button text is readable (5.1:1); the light gold failed contrast (3.1:1). */
   .btn-solid-gold{
-    background:var(--color-accent-gold);
+    background:var(--color-accent-gold-deep);
     color:var(--color-white);
   }
-  .btn-solid-gold:hover{background:var(--color-accent-gold-deep);}
+  .btn-solid-gold:hover{background:#6F5530;}
   .btn-solid-green{
     background:var(--color-primary-dark);
     color:var(--color-white);
@@ -2227,7 +2228,7 @@
   }
   .footer-brand img{height:84px;margin-bottom:22px;}
   .footer-brand p{max-width:280px;font-size:14px;line-height:1.8;}
-  .footer-col h4{
+  .footer-col h4,.footer-col .footer-heading{
     font-family:var(--font-body);
     font-size:12px;
     font-weight:700;
@@ -3155,7 +3156,7 @@
   }
   .day-meta-value{font-size:14px;font-weight:600;color:var(--color-primary-dark);}
   .day-attractions{margin:22px 0 4px;}
-  .day-attractions h4{
+  .day-attractions h4,.day-attractions .day-attractions-title{
     font-family:var(--font-body);font-size:11px;font-weight:700;
     letter-spacing:1.6px;text-transform:uppercase;color:var(--color-primary-dark);margin-bottom:12px;
   }
@@ -4325,3 +4326,109 @@ h1 .gold,h2 .gold,h3 .gold{color:var(--color-accent-gold);}
   .fest-over{margin:0 0 28px;padding:28px 24px;text-align:center;background:var(--color-primary-dark);color:var(--color-white);}
   .fest-over p{margin:0 0 16px;font-size:14px;line-height:1.7;color:rgba(255,255,255,0.85);}
   .fest-over .fest-over-title{margin-bottom:8px;font-family:var(--font-display);font-size:30px;text-transform:uppercase;color:var(--color-accent-gold);}
+
+  /* ================= FESTIVAL CALENDAR TABLE (/festival-calendar) =================
+     Search bar (reuses .fest-filters), then one plain table on every screen size. */
+  .fcal{background:var(--color-white);padding:100px 0 110px;}
+  .fcal .festival-head{margin-bottom:36px;}
+  .fcal .festival-head p{margin-top:16px;color:var(--color-body);line-height:1.8;}
+  .fcal-link{color:var(--color-accent-gold-deep);text-decoration:underline;text-underline-offset:3px;}
+  .fcal-tools{display:flex;gap:0;margin:0 0 20px;}
+  .fcal-field{flex:1;min-width:0;}
+  .fcal-field input{width:100%;height:52px;padding:0 16px;border:1px solid var(--color-rule);border-right:0;border-radius:0;background:var(--color-white);font-family:var(--font-body);font-size:15px;color:var(--color-primary-dark);}
+  .fcal-field input:focus{outline:none;border-color:var(--color-accent-gold);}
+  .fcal-search{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:0;white-space:nowrap;}
+  .fcal-search svg{width:16px;height:16px;}
+  .fcal-status{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px;font-size:13px;color:var(--color-body);}
+  .fcal-status a{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--color-accent-gold-deep);border-bottom:1px solid var(--color-accent-gold);}
+  .fcal-status a[hidden]{display:none;}
+  .fcal-wrap{border:1px solid var(--color-rule);}
+  .fcal-table{width:100%;border-collapse:collapse;font-size:14px;}
+  .fcal-table thead th{background:var(--color-primary-dark);color:var(--color-white);text-align:left;padding:14px 18px;font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;}
+  .fcal-table td,.fcal-table tbody th{padding:16px 18px;border-top:1px solid var(--color-rule);vertical-align:middle;text-align:left;font-weight:400;}
+  .fcal-row:nth-child(even){background:var(--color-offwhite);}
+  .fcal-row:hover{background:rgba(176,141,87,0.08);}
+  .fcal-row[hidden]{display:none;}
+  .fcal-date{white-space:nowrap;}
+  .fcal-date strong{display:block;font-size:14px;font-weight:700;color:var(--color-primary-dark);}
+  .fcal-date span{display:block;margin-top:3px;font-size:12px;color:var(--color-gray-muted);}
+  .fcal-title{display:block;font-size:15px;font-weight:700;color:var(--color-primary-dark);}
+  .fcal-tags{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:12px;color:var(--color-gray-muted);}
+  .fcal-tags>span+span::before{content:"· ";}
+  .fcal-tag-gold{color:var(--color-accent-gold-deep);}
+  /* Status is plain text, not a tag. */
+  .fcal-state--upcoming{color:var(--color-gray-muted);}
+  .fcal-state--now{color:#3B6E4F;font-weight:700;}
+  .fcal-state--passed{color:var(--color-gray-muted);}
+  .fcal-mplace,.fcal-mlink{display:none;}
+  .fcal-place{color:var(--color-body);line-height:1.5;}
+  .fcal-place svg{width:14px;height:14px;color:var(--color-accent-gold);vertical-align:-2px;margin-right:6px;}
+  .fcal-place small{display:block;margin-left:20px;font-size:12px;color:var(--color-gray-muted);}
+  .fcal-trip{white-space:nowrap;color:var(--color-body);font-size:13px;}
+  .fcal-cta{text-align:right;white-space:nowrap;}
+  .fcal-cta .btn{padding:10px 16px;font-size:10.5px;border-radius:0;}
+  .fcal-closed{font-size:12px;color:var(--color-gray-muted);}
+  .fcal-row.is-passed .fcal-date,.fcal-row.is-passed .fcal-name,.fcal-row.is-passed .fcal-place,.fcal-row.is-passed .fcal-trip{opacity:.5;}
+  .fcal-empty{margin:0;padding:40px 20px;text-align:center;color:var(--color-body);}
+  .fcal-empty[hidden]{display:none;}
+  .fcal-empty a,.fcal-note a{color:var(--color-accent-gold-deep);text-decoration:underline;text-underline-offset:3px;}
+  .fcal-note{margin-top:22px;}
+  @media (max-width:1100px){
+    .fcal-col-trip{display:none;}
+  }
+  /* Phones: the same table with three columns; the location moves under the festival name. */
+  @media (max-width:720px){
+    .fcal{padding:70px 0 80px;}
+    .fcal-field input{font-size:16px;padding:0 12px;}
+    .fcal-search{padding:0 16px;}
+    .fcal-col-place{display:none;}
+    .fcal-mplace{display:block;margin-top:3px;font-size:12px;color:var(--color-body);}
+    .fcal-table{font-size:13px;}
+    .fcal-table thead th,.fcal-table td,.fcal-table tbody th{padding:12px 10px;}
+    .fcal-col-cta{display:none;}
+    .fcal-date{width:78px;white-space:normal;}
+    .fcal-date strong{font-size:12.5px;}
+    .fcal-date span{font-size:11px;}
+    .fcal-title{font-size:14px;}
+    .fcal-tags{font-size:11px;}
+    .fcal-mlink{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--color-accent-gold-deep);text-decoration:underline;text-underline-offset:3px;}
+  }
+
+  /* Short guide under the festival table. */
+  .fcal-guide{margin-top:80px;padding-top:60px;border-top:1px solid var(--color-rule);}
+  .fcal-guide h2{text-align:center;margin-bottom:40px;}
+  .fcal-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px;}
+  .fcal-guide h3{font-family:var(--font-display);font-weight:400;font-size:24px;text-transform:uppercase;color:var(--color-primary-dark);margin-bottom:12px;}
+  .fcal-guide p,.fcal-keydates{font-size:14px;line-height:1.85;color:var(--color-body);}
+  .fcal-guide a{color:var(--color-accent-gold-deep);text-decoration:underline;text-underline-offset:3px;}
+  .fcal-keydates{margin:0;padding-left:18px;}
+  @media (max-width:720px){
+    .fcal-guide{margin-top:56px;padding-top:44px;}
+    .fcal-guide-grid{grid-template-columns:1fr;gap:28px;}
+  }
+
+  /* ================= PERFORMANCE AND ACCESSIBILITY (Lighthouse, 2026-12) ================= */
+  /* Hero: the poster photo sits under the film, so the page has a real image to show at once. */
+  .hero-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+  .footer-col .footer-heading{line-height:1.4;}
+  /* The brand gold (#B08D57) is too light for text on white (2.9:1). On light backgrounds gold text uses the deeper
+     gold (#8B6B3D, 5.1:1); photo and dark sections keep the original gold. */
+  .eyebrow--accent,h1 .gold,h2 .gold,h3 .gold,.explore-left h2 .gold,.tour-filters-title .gold{color:var(--color-accent-gold-deep);}
+  .about--feature .about-copy h2 .gold{color:var(--color-accent-gold-deep);}
+  :is(.hero,.dark-cta,.up-fest,.sig-tips,.desk-side,.fest-over,footer,.sig-card) :is(.eyebrow--accent,.gold){color:var(--color-accent-gold);}
+
+  /* Small text in the festival and calendar styles: AA contrast on white (4.5:1). */
+  .fest-place,.fest-summary dt{color:var(--color-accent-gold-deep);}
+  .fest-tags .fest-tag-gold,.fest-month .fest-tags .fest-tag-gold{background:var(--color-accent-gold-deep);border-color:var(--color-accent-gold-deep);}
+  .fest-tags span,.up-kind,.fcal-date span,.fcal-tags,.fcal-state--upcoming,.fcal-state--passed,.fcal-closed{color:#6E6A5E;}
+  .day-attractions .day-attractions-title{line-height:1.3;}
+
+  /* Date bars with small white text use the deeper gold so the text stays readable (4.5:1). */
+  .up-date,.fest-month .fest-date,.sig-date,.fest-item--festival .fest-date{background:var(--color-accent-gold-deep);}
+  .fest-item--festival{border-color:var(--color-accent-gold-deep);}
+  .range-bar span{color:#6F5530;}
+
+
+  /* Form field names and side-card labels: darker grey for AA contrast on white (4.5:1). */
+  .form-field label,.tour-aside-label{color:#6E6A5E;}
+  .enquire-form--box .form-field label{color:var(--color-primary-dark);}

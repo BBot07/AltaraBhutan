@@ -198,7 +198,7 @@ const sectionNav = [
                     {paragraphs(day.description).map((p) => <p set:html={inlineLinks(p)} />)}
                     {day.attractions.length > 0 && (
                       <div class="day-attractions">
-                        <h4>Attractions</h4>
+                        <h3 class="day-attractions-title">Attractions</h3>
                         <ul>
                           {day.attractions.map((a) => (
                             <li>

@@ -94,7 +94,7 @@ const today = preview && /^\d{4}-\d{2}-\d{2}$/.test(preview) ? preview : bhutanT
       <div class="festival-head">
         <span class="eyebrow eyebrow--accent">The 2027 Calendar</span>
         <h2>All {festivals.length} Festivals, Month By <span class="gold">Month</span></h2>
-        <p>Dates are tentative and follow Bhutan's lunar calendar. We reconfirm them with you before you book.</p>
+        <p>Dates are tentative and follow Bhutan's lunar calendar. We reconfirm them with you before you book. Prefer a list? See the <a href="/festival-calendar" class="fcal-link">festival calendar table</a>.</p>
       </div>
 
       <!-- Hidden until the script below runs: without JavaScript the month links still jump down the page. -->
@@ -178,7 +178,7 @@ const today = preview && /^\d{4}-\d{2}-\d{2}$/.test(preview) ? preview : bhutanT
                     ) : (
                       <>
                         <p class="fest-trip">{plan.days.length} Days / {plan.nights} Nights · {tripDates(plan)}</p>
-                        <a href={`/festival-tours/${plan.slug}`} class="about-link" aria-label={`View the ${f.name} itinerary`}>View Itinerary<span class="arrow">→</span></a>
+                        <a href={`/festival-tours/${plan.slug}`} class="about-link" aria-label={`View Itinerary: ${f.name}`}>View Itinerary<span class="arrow">→</span></a>
                       </>
                     )}
                   </div>

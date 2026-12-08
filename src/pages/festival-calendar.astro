@@ -1,0 +1,280 @@
+---
+// Festival calendar as a searchable table: date, festival, location, trip length, status and a link to the itinerary.
+// Filtering happens on the server from the address (?q=), so it works without JavaScript; a small
+// script below filters instantly while typing. Rendered per visit (cached 5 minutes) so passed festivals are marked.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import HeroMist from '../components/HeroMist.astro';
+import PinIcon from '../components/PinIcon.astro';
+import { bhutanToday, dateLabel, festivals, hasPassed, type Festival } from '../data/festivals-2027';
+import { festivalSlug, planFor } from '../data/festival-itineraries';
+import { cachePublic } from '../lib/cache';
+
+export const prerender = false;
+
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim().slice(0, 60);
+const filtered = Boolean(q);
+// Filtered views are variations of one page: keep them out of search results and the edge cache.
+if (!filtered) cachePublic(Astro);
+// Local preview only: ?today=2027-03-20 shows the page as it will look on that day.
+const preview = import.meta.env.DEV ? params.get('today') : null;
+const today = preview && /^\d{4}-\d{2}-\d{2}$/.test(preview) ? preview : bhutanToday();
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
+const monthKey = (iso: string) => iso.slice(0, 7);
+// Lower case, no accents or punctuation; "tsechu" is accepted for "tshechu".
+const clean = (v: string) =>
+  v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/tsechu/g, 'tshechu').replace(/[^a-z0-9]+/g, ' ').trim();
+
+const all = [...festivals].sort((a, b) => a.start.localeCompare(b.start));
+const searchText = (f: Festival) => `${f.name} ${f.place} ${f.district} ${f.kind} ${MONTHS[day(f.start).getUTCMonth()]}`;
+const words = clean(q).split(' ').filter(Boolean);
+const matches = (f: Festival) =>
+  words.every((w) => clean(searchText(f)).includes(w));
+
+const last = (f: Festival) => f.also ?? f.end ?? f.start;
+const status = (f: Festival) => (hasPassed(f, today) ? 'passed' : f.start <= today ? 'now' : 'upcoming');
+const STATUS = { upcoming: 'Upcoming', now: 'On Now', passed: 'Passed' } as const;
+
+/** "11 – 13 Feb 2027" and "Thu – Sat"; two separate days for Chorten Kora. */
+function dates(f: Festival) {
+  const a = day(f.start);
+  const b = day(f.also ?? f.end ?? f.start);
+  const sameDay = a.getTime() === b.getTime();
+  const short = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
+  const main = sameDay
+    ? `${short(a)} ${a.getUTCFullYear()}`
+    : f.also
+      ? `${short(a)} & ${short(b)} ${b.getUTCFullYear()}`
+      : a.getUTCMonth() === b.getUTCMonth()
+        ? `${a.getUTCDate()} – ${short(b)} ${b.getUTCFullYear()}`
+        : `${short(a)} – ${short(b)} ${b.getUTCFullYear()}`;
+  const week = sameDay ? WEEK[a.getUTCDay()] : `${WEEK[a.getUTCDay()]} ${f.also ? '&' : '–'} ${WEEK[b.getUTCDay()]}`;
+  return { main, week };
+}
+
+const rows = all.map((f) => ({ f, show: matches(f), state: status(f), plan: planFor(f), d: dates(f) }));
+const shown = rows.filter((r) => r.show).length;
+const upcomingCount = all.filter((f) => !hasPassed(f, today)).length;
+
+const byName = (name: string) => all.find((f) => f.name === name)!;
+const answer = (name: string) => `${name}: ${dateLabel(byName(name))}`;
+
+const site = Astro.site!;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Festival Tours', item: new URL('/festival-tours', site).toString() },
+      { '@type': 'ListItem', position: 3, name: 'Festival Calendar', item: new URL('/festival-calendar', site).toString() },
+    ],
+  },
+];
+---
+
+<SiteLayout
+  title="Bhutan Festival Calendar 2027: All Festival Dates | Altara"
+  description="Bhutan festival calendar 2027 with the dates of all 44 festivals in Bhutan: Paro, Thimphu and Punakha Tshechu and more, with venues and itineraries."
+  image="/assets/images/image/Thimphu Tshechu by Bassem Nimah18.webp"
+  noindex={filtered}
+  jsonLd={jsonLd}
+>
+  <section class="hero hero--page hero--center" style="background-image:url('/assets/images/image/Thimphu Tshechu by Bassem Nimah18.webp');background-position:center 35%;">
+    <div class="hero-content">
+      <h1>Bhutan Festival Calendar 2027</h1>
+    </div>
+    <HeroMist />
+  </section>
+
+  <section class="fcal">
+    <div class="container">
+      <div class="festival-head">
+        <span class="eyebrow eyebrow--accent">Festival Dates 2027</span>
+        <h2>All {all.length} Festivals In <span class="gold">Bhutan</span></h2>
+        <p>
+          The dates of every festival in Bhutan in 2027, from February to January 2028: {upcomingCount} still to come. Search by
+          name, place, district or month, and open a private itinerary built around each festival's dates. Dates are tentative
+          and follow the lunar calendar; we reconfirm them before you book.
+        </p>
+      </div>
+
+      <form class="fcal-tools" method="get" action="/festival-calendar" role="search" aria-label="Search the festival calendar" id="fcalForm">
+        <label class="fcal-field">
+          <span class="visually-hidden">Search festivals</span>
+          <input type="search" name="q" value={q} placeholder="Search by festival, place, district or month, e.g. Paro or October" autocomplete="off" maxlength="60" />
+        </label>
+        <button type="submit" class="btn btn-solid-gold fcal-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          Search
+        </button>
+      </form>
+
+      <div class="fcal-status">
+        <p aria-live="polite" id="fcalCount">{filtered ? `Showing ${shown} of ${all.length} festivals` : `Showing all ${all.length} festivals`}</p>
+        <a href="/festival-calendar" id="fcalClear" hidden={!filtered}>Clear search</a>
+      </div>
+
+      <div class="fcal-wrap">
+        <table class="fcal-table">
+          <caption class="visually-hidden">Bhutan festival dates for 2027 with venues and itineraries</caption>
+          <thead>
+            <tr>
+              <th scope="col">Dates</th>
+              <th scope="col">Festival</th>
+              <th scope="col" class="fcal-col-place">Location</th>
+              <th scope="col" class="fcal-col-trip">Journey</th>
+              <th scope="col" class="fcal-col-cta"><span class="visually-hidden">Itinerary</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ f, show, state, plan, d }) => (
+              <tr
+                class={`fcal-row is-${state}`}
+                hidden={!show}
+                data-search={searchText(f)}
+              >
+                <td class="fcal-date">
+                  <time datetime={f.start} aria-label={dateLabel(f)}>
+                    <strong>{d.main}</strong>
+                    <span>{d.week}</span>
+                  </time>
+                </td>
+                <th scope="row" class="fcal-name">
+                  <span class="fcal-title">{f.name}</span>
+                  <span class="fcal-tags">
+                    <span>{f.kind}</span>
+                    {f.thongdrel && <span class="fcal-tag-gold">Thongdrel</span>}
+                    <span class={`fcal-state fcal-state--${state}`}>{STATUS[state]}</span>
+                  </span>
+                  <span class="fcal-mplace">{f.place === f.district ? f.place : `${f.place}, ${f.district}`}</span>
+                  {state !== 'passed' && (
+                    <a class="fcal-mlink" href={`/festival-tours/${festivalSlug(f)}`} aria-hidden="true" tabindex="-1">View itinerary →</a>
+                  )}
+                </th>
+                <td class="fcal-place fcal-col-place">
+                  <PinIcon />
+                  <span>
+                    {f.place}
+                    {f.place !== f.district && <small>{f.district}</small>}
+                  </span>
+                </td>
+                <td class="fcal-trip fcal-col-trip">
+                  {plan.days.length} days / {plan.nights} nights
+                </td>
+                <td class="fcal-cta fcal-col-cta">
+                  {state === 'passed' ? (
+                    <span class="fcal-closed">Festival passed</span>
+                  ) : (
+                    <a class="btn btn-solid-gold" href={`/festival-tours/${festivalSlug(f)}`} aria-label={`View Itinerary: ${f.name}`}>
+                      View Itinerary
+                    </a>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="fcal-empty" id="fcalEmpty" hidden={shown > 0}>No festivals match your search. Try another word, or <a href="/festival-calendar">clear the search</a>.</p>
+      </div>
+
+      <p class="tour-note fcal-note">
+        Dates come from the tentative 2027 list of the Association of Bhutanese Tour Operators and the Department of Tourism
+        (<a href="/assets/images/documents/tentative_festival_dates_2027.pdf" target="_blank" rel="noopener">download the PDF</a>).
+        Browse the same festivals with photos on <a href="/festival-tours#calendar">Festival Tours</a>.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="fcal-guide">
+        <h2>Festivals In Bhutan: <span class="gold">A Short Guide</span></h2>
+        <div class="fcal-guide-grid">
+          <div>
+            <h3>What is a Bhutan festival?</h3>
+            <p>
+              Most festivals in Bhutan are tshechus: religious gatherings at a dzong or temple where monks and laymen perform
+              masked cham dances over several days. Some end at dawn with the unveiling of a thongdrel, a giant sacred banner.
+              Others are drubchens (rituals), temple festivals, or nature and community events such as the Black-Necked
+              Crane Festival.
+            </p>
+          </div>
+          <div>
+            <h3>When are the festival dates?</h3>
+            <p>
+              Festival dates follow the Bhutanese lunar calendar, so they move every year. The busiest seasons are spring
+              (February to April) and autumn (October and November). The 2027 dates above come from the tentative list of the
+              Department of Tourism and are confirmed closer to each festival.
+            </p>
+          </div>
+          <div>
+            <h3>Key festival dates in 2027</h3>
+            <ul class="fcal-keydates">
+              <li>{answer('Punakha Tshechu')}</li>
+              <li>{answer('Paro Tshechu')}</li>
+              <li>{answer('Thimphu Tshechu')}</li>
+              <li>{answer('Black-Necked Crane Festival')}</li>
+              <li>{answer('Jambay Lhakhang Drup')}</li>
+            </ul>
+          </div>
+          <div>
+            <h3>How do I attend?</h3>
+            <p>
+              Visitors to Bhutan travel with a licensed Bhutanese tour operator and pay the Sustainable Development Fee (see
+              our <a href="/tariff">tariff page</a>). Choose a festival above and open its itinerary, or{' '}
+              <a href="/enquire">send us your dates</a> and we will shape a private journey around them.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</SiteLayout>
+
+<script>
+  // Instant search: rows hide as you type, and the address bar follows (?q=).
+  const form = document.getElementById('fcalForm') as unknown as HTMLFormElement | null;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.fcal-row'));
+  const count = document.getElementById('fcalCount');
+  const clear = document.getElementById('fcalClear');
+  const empty = document.getElementById('fcalEmpty');
+
+  if (form && count && clear && empty) {
+    const q = form.querySelector('[name="q"]') as unknown as HTMLInputElement;
+    // Lower case, no accents or punctuation; "tsechu" is accepted for "tshechu".
+    const clean = (v: string) =>
+      v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/tsechu/g, 'tshechu').replace(/[^a-z0-9]+/g, ' ').trim();
+
+    const apply = () => {
+      const words = clean(q.value).split(' ').filter(Boolean);
+      let shown = 0;
+      rows.forEach((row) => {
+        const ok = words.every((w) => clean(row.dataset.search ?? '').includes(w));
+        row.hidden = !ok;
+        if (ok) shown++;
+      });
+      count.textContent = words.length ? `Showing ${shown} of ${rows.length} festivals` : `Showing all ${rows.length} festivals`;
+      clear.hidden = !words.length;
+      empty.hidden = shown > 0;
+      const url = new URL(window.location.href);
+      if (q.value.trim()) url.searchParams.set('q', q.value.trim());
+      else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+    };
+
+    form.addEventListener('input', apply);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      apply();
+    });
+    clear.addEventListener('click', (e) => {
+      e.preventDefault();
+      q.value = '';
+      apply();
+      q.focus();
+    });
+  }
+</script>

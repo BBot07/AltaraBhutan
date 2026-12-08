@@ -33,9 +33,10 @@
     btn.className = 'menu-btn';
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
-    if (label?.id) btn.setAttribute('aria-labelledby', label.id);
+    if (label?.id) btn.setAttribute('aria-labelledby', `${label.id} ${select.id}-value`);
     btn.innerHTML = `<span class="menu-value"></span>${CHEVRON}`;
     const value = btn.querySelector('.menu-value') as HTMLElement;
+    value.id = `${select.id}-value`;
 
     const list = document.createElement('ul');
     list.className = 'menu-list';

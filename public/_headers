@@ -1,0 +1,8 @@
+# Browser caching (Cloudflare static assets). Files under /assets keep their names when replaced, so they are cached
+# for 7 days rather than forever; the stylesheet and script for 1 day.
+/assets/*
+  Cache-Control: public, max-age=604800
+/style.css
+  Cache-Control: public, max-age=86400
+/script.js
+  Cache-Control: public, max-age=86400

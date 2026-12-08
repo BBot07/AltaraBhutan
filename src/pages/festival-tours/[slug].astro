@@ -39,6 +39,8 @@ const jsonLd = [
     endDate: f.also ?? f.end ?? f.start,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    // The festival's photo (full-size original, then the card copy). Google asks for an image on events.
+    image: [photo.hero, photo.src].map((p) => new URL(p, Astro.site).toString()),
     location: {
       '@type': 'Place',
       name: f.place,
@@ -126,7 +128,7 @@ const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index)
         Festival dates are tentative. Drive times, trek stages and elevations are approximate. Every journey is private, and we
         confirm the final plan and price with you before you book.
       </p>
-      <p class="fest-back"><a href="/festival-tours#calendar" class="about-link">All 2027 Festivals<span class="arrow">→</span></a></p>
+      <p class="fest-back"><a href="/festival-calendar" class="about-link">All 2027 Festivals<span class="arrow">→</span></a></p>
     </div>
   </section>
 
@@ -152,7 +154,7 @@ const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index)
             <h2>More <span class="gold">Festivals</span></h2>
           </div>
           <div class="up-controls">
-            <a href="/festival-tours#calendar" class="about-link">Full Calendar<span class="arrow">→</span></a>
+            <a href="/festival-calendar" class="about-link">Full Calendar<span class="arrow">→</span></a>
             <button type="button" class="slider-arrow prev" id="upFestPrev" aria-label="Previous festivals">
               <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
             </button>

@@ -63,6 +63,9 @@ home page slider (`UpcomingFestivals.astro`), the calendar and the itinerary pag
 forbids commercial use without permission; the user is requesting it. Do not download from it before that.
 The six headline festivals (`src/data/signature-festivals.ts`) have guide pages at `/festivals/[slug]`; their cards on
 `/festival-tours` (`SignatureCard.astro`) link there. The Punakha card date is written by hand in `datesOf`.
+`/festival-calendar` is the same festivals as a searchable table (one search box; filtered views are `noindex`;
+it targets "Bhutan festival calendar 2027", "festivals in Bhutan" and "festival dates"; "Full Calendar" links point here;
+rows link to the itineraries, passed ones are marked). It is in the header and in `sitemap-tours.xml`.
 `/festival-tours` is server-rendered so festivals fade after their last day (`hasPassed`, Bhutan time); it is listed in
 `sitemap-tours.xml`. The home slider hides them. Itinerary pages are server-rendered too: once the festival is over they
 show a notice instead of the enquiry form, `/api/enquire` refuses it, and they leave the sitemap. In dev, `?today=YYYY-MM-DD` previews the faded state.
@@ -81,8 +84,19 @@ Each itinerary day has: title, driving duration, elevation, description, attract
 ## SEO
 
 `SiteLayout` adds the business JSON-LD (`src/data/business.ts`; update it with the footer) to every indexable page and
-trims long meta descriptions (`src/lib/meta.ts`). Itinerary pages carry `Event` data, guide pages breadcrumbs.
+trims long meta descriptions (`src/lib/meta.ts`). Itinerary pages carry `Event` data (with the festival photo), guide pages breadcrumbs. Search Console's
+optional Event warnings for `offers`, `performer` and `organizer` are left on purpose: Altara does not organise the festivals,
+sell tickets for them or know the performers, and inventing these fields would mislead.
 Keep titles within about 62 characters.
+
+## Performance and accessibility (Lighthouse, 2026-12)
+
+- Home hero: `.hero-poster` <img> (preloaded) under the film, so the first paint is a real photo; `script.js` is `defer`.
+- Google Fonts load without blocking (`media=print` swap); `backend.css` is inlined; `public/_headers` caches `/assets/*` 7 days.
+- Homepage photos and partner logos use right-sized copies in `public/assets/images/home/` (originals untouched).
+- Gold text on light backgrounds uses `--color-accent-gold-deep`; dark/photo sections keep the light gold (see the
+  PERFORMANCE AND ACCESSIBILITY block at the end of `style.css`). Pages are wrapped in `<main id="main">`.
+- Measure with `npm run build`, `npx wrangler dev`, then `npx lighthouse@13` (v12 fails to score Performance here).
 
 ## Gotchas
 
