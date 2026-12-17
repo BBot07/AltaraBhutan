@@ -1,4 +1,10 @@
 // The business as search engines see it (JSON-LD on every public page). Keep in step with the footer and enquiry page.
+export const socialProfiles = {
+  facebook: 'https://www.facebook.com/altarabhutan',
+  instagram: 'https://www.instagram.com/altarabhutan',
+  tiktok: 'https://www.tiktok.com/@altara.bhutan',
+};
+
 export const business = (site: URL) => ({
   '@context': 'https://schema.org',
   '@type': 'TravelAgency',
@@ -9,5 +15,6 @@ export const business = (site: URL) => ({
   image: new URL('/assets/images/image/taktshang.webp', site).toString(),
   email: 'hello@altarabhutan.com',
   telephone: '+97517590787',
+  sameAs: Object.values(socialProfiles),
   address: { '@type': 'PostalAddress', addressLocality: 'Thimphu', addressCountry: 'BT' },
 });
