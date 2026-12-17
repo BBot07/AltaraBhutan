@@ -2701,11 +2701,7 @@
     justify-content:center;
     height:64px;
     width:160px;
-    filter:grayscale(100%);
-    opacity:0.55;
-    transition:filter .35s var(--ease), opacity .35s var(--ease);
   }
-  .partner-logo:hover{filter:grayscale(0%);opacity:1;}
   .partner-logo img{max-height:100%;max-width:100%;object-fit:contain;}
   @keyframes partnersScroll{
     from{transform:translateX(0);}
@@ -2716,8 +2712,8 @@
     .partners-track-wrap{overflow-x:auto;}
   }
   @media (max-width:580px){
-    .partner-logo{height:48px;width:120px;}
-    .partners-track{gap:56px;}
+    .partner-logo{height:62px;width:150px;}
+    .partners-track{gap:44px;}
   }
 
   /* ================= TOUR DETAIL PAGES ================= */
@@ -4432,3 +4428,10 @@ h1 .gold,h2 .gold,h3 .gold{color:var(--color-accent-gold);}
   /* Form field names and side-card labels: darker grey for AA contrast on white (4.5:1). */
   .form-field label,.tour-aside-label{color:#6E6A5E;}
   .enquire-form--box .form-field label{color:var(--color-primary-dark);}
+
+  /* Partners slider once script.js takes over: drag or swipe to move it (the CSS animation is the no-script fallback). */
+  .partners-track-wrap.is-interactive{overflow-x:auto;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none;}
+  .partners-track-wrap.is-interactive::-webkit-scrollbar{display:none;}
+  .partners-track-wrap.is-interactive .partners-track{animation:none;}
+  .partners-track-wrap.is-interactive .partner-logo{cursor:inherit;}
+  .partners-track-wrap.is-dragging{cursor:grabbing;}

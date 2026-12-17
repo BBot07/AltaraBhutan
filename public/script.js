@@ -935,3 +935,94 @@
       if(e.key === 'ArrowRight') showNext();
     });
   })();
+
+  // Partners logos: a slider you can drag with the mouse or swipe. It keeps drifting on its own and pauses while the
+  // pointer is over it (or a finger is on it). Without JavaScript the CSS animation still scrolls the logos.
+  (function(){
+    var wrap = document.querySelector('.partners-track-wrap');
+    var track = wrap && wrap.querySelector('.partners-track');
+    if(!track || !track.children.length) return;
+
+    var originals = Array.prototype.slice.call(track.children);
+    var setSize = originals.length / 2; // the markup holds every logo twice
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var pos = 0, last = 0, frame = 0, visible = false;
+    var hover = false, focus = false, touching = false, dragging = false, resumeAt = 0;
+    var startX = 0, startPos = 0, moved = false;
+
+    wrap.classList.add('is-interactive');
+    track.querySelectorAll('img, a').forEach(function(el){ el.setAttribute('draggable', 'false'); });
+
+    // Width of one full set of logos: the point where the strip repeats.
+    function period(){ return track.children[setSize].offsetLeft - track.children[0].offsetLeft; }
+    // Very wide screens need more copies, or the strip would run out before it repeats.
+    function fill(){
+      var guard = 0;
+      while(period() > 0 && wrap.scrollWidth - wrap.clientWidth < period() + 2 && guard++ < 4){
+        originals.slice(0, setSize).forEach(function(el){
+          var copy = el.cloneNode(true);
+          copy.setAttribute('aria-hidden', 'true');
+          copy.setAttribute('tabindex', '-1');
+          track.appendChild(copy);
+        });
+      }
+    }
+    function set(x){
+      var p = period();
+      if(p > 0) x = ((x % p) + p) % p;
+      pos = x;
+      wrap.scrollLeft = x;
+    }
+    function tick(now){
+      var dt = Math.min(now - (last || now), 50);
+      last = now;
+      if(!(hover || focus || touching || dragging) && now > resumeAt){
+        set(pos + period() / 36000 * dt); // one full set every 36 seconds, as before
+      } else if(!dragging){
+        pos = wrap.scrollLeft; // follow the visitor's own scrolling
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function run(){
+      if(!still && visible && !frame){ last = 0; frame = requestAnimationFrame(tick); }
+      if(!visible && frame){ cancelAnimationFrame(frame); frame = 0; }
+    }
+
+    wrap.addEventListener('mouseenter', function(){ hover = true; });
+    wrap.addEventListener('mouseleave', function(){ hover = false; });
+    wrap.addEventListener('focusin', function(){ focus = true; });
+    wrap.addEventListener('focusout', function(){ focus = false; });
+    wrap.addEventListener('touchstart', function(){ touching = true; }, { passive: true });
+    wrap.addEventListener('touchend', function(){ touching = false; hover = false; resumeAt = performance.now() + 1500; }, { passive: true });
+    wrap.addEventListener('touchcancel', function(){ touching = false; hover = false; resumeAt = performance.now() + 1500; }, { passive: true });
+
+    wrap.addEventListener('mousedown', function(e){
+      if(e.button !== 0) return;
+      dragging = true; moved = false;
+      startX = e.clientX; startPos = wrap.scrollLeft;
+      wrap.classList.add('is-dragging');
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', function(e){
+      if(!dragging) return;
+      var dx = e.clientX - startX;
+      if(Math.abs(dx) > 5) moved = true;
+      set(startPos - dx);
+    });
+    window.addEventListener('mouseup', function(){
+      if(!dragging) return;
+      dragging = false;
+      wrap.classList.remove('is-dragging');
+    });
+    // A drag must not open the partner's website.
+    wrap.addEventListener('click', function(e){
+      if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; }
+    }, true);
+
+    window.addEventListener('resize', fill);
+    window.addEventListener('load', fill);
+    fill();
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(entries){ visible = entries[0].isIntersecting; run(); }).observe(wrap);
+    } else { visible = true; run(); }
+  })();

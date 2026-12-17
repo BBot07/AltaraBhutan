@@ -16,5 +16,5 @@ export const business = (site: URL) => ({
   email: 'hello@altarabhutan.com',
   telephone: '+97517590787',
   sameAs: Object.values(socialProfiles),
-  address: { '@type': 'PostalAddress', addressLocality: 'Thimphu', addressCountry: 'BT' },
+  address: { '@type': 'PostalAddress', streetAddress: 'Jalikhar', addressLocality: 'Jakar', addressRegion: 'Bumthang', postalCode: '34001', addressCountry: 'BT' },
 });
