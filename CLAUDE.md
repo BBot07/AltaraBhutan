@@ -88,6 +88,8 @@ trims long meta descriptions (`src/lib/meta.ts`). Itinerary pages carry `Event` 
 optional Event warnings for `offers`, `performer` and `organizer` are left on purpose: Altara does not organise the festivals,
 sell tickets for them or know the performers, and inventing these fields would mislead.
 Keep titles within about 62 characters.
+Headline festivals have two pages: `/festivals/[slug]` targets "dates and guide", the itinerary targets "tour"; they link to
+each other. Extra text and titles for itinerary pages people find on Google: `src/data/festival-guides.ts`.
 
 ## Performance and accessibility (Lighthouse, 2026-12)
 

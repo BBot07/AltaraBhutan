@@ -8,6 +8,8 @@ import EnquiryForm from '../../components/EnquiryForm.astro';
 import { bhutanToday, dateLabel, hasPassed } from '../../data/festivals-2027';
 import { cachePublic } from '../../lib/cache';
 import { festivalPhotos } from '../../data/festival-photos';
+import { festivalGuides } from '../../data/festival-guides';
+import { signatureFestivals } from '../../data/signature-festivals';
 import { plans, shortDate, tripDates, type Plan } from '../../data/festival-itineraries';
 
 export const prerender = false;
@@ -23,8 +25,13 @@ const past = hasPassed(f, today);
 const photo = festivalPhotos[f.name];
 const when = dateLabel(f);
 const duration = `${plan.days.length} Days / ${plan.nights} Nights`;
-const title = `${f.name} ${f.start.slice(0, 4)} Itinerary — Altara Bhutan`;
-const description = `${f.name} at ${f.place}, ${when}: a private ${plan.days.length}-day Bhutan itinerary with dated day-by-day plans.`;
+// This page targets "tour / itinerary" searches; the headline festivals also have a guide page that targets "dates".
+const extra = festivalGuides[f.name];
+const guide = signatureFestivals.find((s) => s.events.includes(f.name));
+const tourTitle = `${f.name} ${f.start.slice(0, 4)} Tour: ${plan.days.length}-Day Itinerary`;
+const title = extra?.seoTitle ?? (tourTitle.length <= 53 ? `${tourTitle} | Altara` : tourTitle);
+const description =
+  extra?.seoDescription ?? `Private ${plan.days.length}-day ${f.name} tour in Bhutan around the festival on ${when}, with a dated day-by-day itinerary.`;
 const index = plans.indexOf(plan);
 // Suggest the next festivals that are still to come.
 const ahead = plans.filter((p) => p !== plan && !hasPassed(p.festival, today));
@@ -94,6 +101,12 @@ const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index)
         <div><dt>Entry &amp; Exit</dt><dd>{plan.entry}</dd></div>
       </dl>
 
+      {guide && (
+        <p class="fest-note">
+          Looking for the festival itself? Read the <a href={`/festivals/${guide.slug}`} class="fcal-link">{guide.title} guide and 2027 dates</a>.
+        </p>
+      )}
+
       {plan.note && <p class="fest-note">{plan.note}</p>}
 
       <ol class="fest-days">
@@ -131,6 +144,30 @@ const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index)
       <p class="fest-back"><a href="/festival-calendar" class="about-link">All 2027 Festivals<span class="arrow">→</span></a></p>
     </div>
   </section>
+
+  {extra && (
+    <section class="fest-cal fest-extra">
+      <div class="container">
+        <div class="fcal-guide">
+          <h2>{extra.heading[0]} <span class="gold">{extra.heading[1]}</span></h2>
+          <div class="fcal-guide-grid">
+            {extra.blocks.map((b) => (
+              <div>
+                <h3>{b.title}</h3>
+                {b.text && <p>{b.text}</p>}
+                {b.list && <ul class="fcal-keydates">{b.list.map((l) => <li>{l}</li>)}</ul>}
+              </div>
+            ))}
+          </div>
+          {extra.related && (
+            <p class="fest-related">
+              {extra.related.map((r) => <a href={r.href} class="about-link">{r.label}<span class="arrow">→</span></a>)}
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
 
   {!past && (
     <section class="tour-enquire" id="enquire">

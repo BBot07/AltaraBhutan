@@ -4435,3 +4435,8 @@ h1 .gold,h2 .gold,h3 .gold{color:var(--color-accent-gold);}
   .partners-track-wrap.is-interactive .partners-track{animation:none;}
   .partners-track-wrap.is-interactive .partner-logo{cursor:inherit;}
   .partners-track-wrap.is-dragging{cursor:grabbing;}
+
+  /* Extra festival guide text on itinerary pages (reuses .fcal-guide). */
+  .fest-extra{padding:0 0 90px;border-top:0;}
+  .fest-extra .fcal-guide{margin-top:0;}
+  .fest-related{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 32px;margin-top:40px;}

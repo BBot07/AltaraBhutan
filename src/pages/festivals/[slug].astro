@@ -30,8 +30,9 @@ const jsonLd = [
     ],
   },
 ];
-const title = `${s.title} 2027 | Altara Bhutan`;
-const description = `${s.title}, ${datesOf(s)}. ${s.card}`;
+// This page targets "festival dates" searches; the itinerary pages target "tour" searches.
+const title = `${s.title} 2027: Dates And Guide | Altara`;
+const description = `${s.title} 2027 festival dates: ${datesOf(s)}. ${s.card}`;
 ---
 
 <SiteLayout title={title} description={description} image={s.image} jsonLd={jsonLd}>
@@ -61,7 +62,7 @@ const description = `${s.title}, ${datesOf(s)}. ${s.card}`;
       </div>
 
       <aside class="sig-aside" aria-label="Dates and journeys">
-        <h3>2027 Dates</h3>
+        <h3>2027 Festival Dates</h3>
         {events.map((f) => {
           const plan = planFor(f);
           return (
@@ -69,7 +70,7 @@ const description = `${s.title}, ${datesOf(s)}. ${s.card}`;
               <p class="sig-event-name">{f.name}</p>
               <p class="sig-event-date">{dateLabel(f)}</p>
               <p class="sig-event-trip">{plan.days.length} days / {plan.nights} nights · {tripDates(plan)}</p>
-              <a href={`/festival-tours/${plan.slug}`} class="btn btn-solid-gold">View Itinerary</a>
+              <a href={`/festival-tours/${plan.slug}`} class="btn btn-solid-gold">View Tour Itinerary</a>
             </div>
           );
         })}
