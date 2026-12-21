@@ -3,6 +3,7 @@
 // (served from /public), so every page looks and behaves exactly like the HTML site.
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { business } from '../data/business';
 import { metaDescription } from '../lib/meta';
 import backendCss from '../../public/backend.css?raw';
@@ -62,6 +63,7 @@ const structured = noindex ? jsonLd : [business(Astro.site!), ...jsonLd];
       <slot />
     </main>
     <SiteFooter />
+    <WhatsAppButton />
     <script is:inline src="/script.js" defer></script>
   </body>
 </html>
