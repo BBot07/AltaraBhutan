@@ -1,12 +1,29 @@
 ---
-// Floating quick-chat button: a solid chat bubble with the Altara mark that spins as you scroll. Opens a chat with the
-// number in the footer. Plain link, works without JavaScript.
+// Floating quick-chat button: a solid chat bubble with the Altara mark that spins as you scroll. Click opens a small chat panel
+// (greeting + message box); sending opens WhatsApp with the message. Without JavaScript it is a plain WhatsApp link.
 import { business } from '../data/business';
 const digits = business(Astro.url).telephone.replace(/\D/g, ''); // same number as the footer and the JSON-LD
 const href = `https://wa.me/${digits}?text=${encodeURIComponent('Hello Altara, I would like to plan a journey to Bhutan.')}`;
 ---
 
-<a href={href} class="wa-float" target="_blank" rel="noopener" aria-label="Chat with Altara on WhatsApp">
+<div class="wa-panel" id="wa-panel" role="dialog" aria-label="Chat with Altara" data-number={digits} hidden>
+  <div class="wa-panel-head">
+    <strong>Altara Bhutan</strong>
+    <button type="button" class="wa-panel-close" aria-label="Close chat">&times;</button>
+  </div>
+  <div class="wa-panel-body">
+    <p class="wa-msg">Hi, how can we help you?</p>
+    <p class="wa-sent" hidden>Thank you. Your message has been forwarded to our team on WhatsApp.</p>
+  </div>
+  <form class="wa-panel-form" novalidate>
+    <label for="wa-text" class="wa-sr">Your message</label>
+    <textarea id="wa-text" rows="2" maxlength="500" placeholder="Type your message…"></textarea>
+    <button type="submit">Send</button>
+  </form>
+  <p class="wa-note">Your message will be forwarded to our team on WhatsApp.</p>
+</div>
+
+<a href={href} class="wa-float" target="_blank" rel="noopener" aria-label="Chat with Altara" aria-controls="wa-panel" aria-expanded="false">
   <span class="wa-float-logo" aria-hidden="true"></span>
   <span class="wa-float-label">Chat with us</span>
 </a>
@@ -30,5 +47,35 @@ const href = `https://wa.me/${digits}?text=${encodeURIComponent('Hello Altara, I
       velocity += Math.max(-40, Math.min(40, dy * 0.12)); // scroll distance -> spin speed (degrees per frame), capped
       if (!running) { running = true; requestAnimationFrame(frame); }
     }, { passive: true });
+  })();
+</script>
+
+<script is:inline>
+  // Chat panel: the bubble toggles it; Send opens WhatsApp (wa.me) with the typed message for the website number.
+  (function () {
+    var btn = document.querySelector('.wa-float'), panel = document.getElementById('wa-panel');
+    if (!btn || !panel) return;
+    var form = panel.querySelector('form'), text = panel.querySelector('textarea'), sent = panel.querySelector('.wa-sent');
+    function setOpen(open) {
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) { sent.hidden = true; text.focus(); }
+    }
+    btn.addEventListener('click', function (e) { e.preventDefault(); setOpen(panel.hidden); });
+    panel.querySelector('.wa-panel-close').addEventListener('click', function () { setOpen(false); btn.focus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
+    text.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = text.value.trim();
+      if (!msg) { text.focus(); text.classList.add('wa-invalid'); return; }
+      text.classList.remove('wa-invalid');
+      window.open('https://wa.me/' + panel.getAttribute('data-number') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      text.value = '';
+      sent.hidden = false;
+    });
+    text.addEventListener('input', function () { text.classList.remove('wa-invalid'); sent.hidden = true; });
   })();
 </script>
