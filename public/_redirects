@@ -1,0 +1,10 @@
+# Permanent (301) redirects, served by Cloudflare before any page is looked up.
+# The old guide pages for the six headline festivals now live on their itinerary pages.
+/festivals/paro-tshechu                    /festival-tours/festival-paro-tshechu                    301
+/festivals/thimphu-tshechu                 /festival-tours/festival-thimphu-tshechu                 301
+/festivals/punakha-drubchen-tshechu        /festival-tours/festival-punakha-drubchen                301
+/festivals/jambay-lhakhang-drup            /festival-tours/festival-jambay-lhakhang-drup            301
+/festivals/jomolhari-mountain-festival     /festival-tours/festival-jomolhari-mountain-festival     301
+/festivals/black-necked-crane-festival     /festival-tours/festival-black-necked-crane-festival     301
+# /contact was never a page; send it to the enquiry form.
+/contact                                   /enquire                                                 301

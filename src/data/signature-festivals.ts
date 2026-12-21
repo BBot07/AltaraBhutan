@@ -1,4 +1,5 @@
-// The six headline festivals: the cards on /festival-tours and their guide pages at /festivals/[slug].
+// The six headline festivals: the cards on /festival-tours, which link to the festival's itinerary page. (The old guide pages
+// at /festivals/* were removed in Dec 2026 and 301-redirect to the itineraries; the story, highlights and tips below are kept for reuse.)
 // Dates are read from festivals-2027.ts (by name). Check the descriptions and photo captions before publishing.
 import { dateLabel, festivals, type Festival } from './festivals-2027';
 
@@ -7,6 +8,8 @@ export interface SignatureFestival {
   title: string;
   /** Names in festivals-2027.ts covered by this page, in date order. */
   events: string[];
+  /** The itinerary page this card links to: a festival name in festivals-2027.ts. */
+  itinerary: string;
   place: string;
   /** Card and banner photo. */
   image: string;
@@ -26,6 +29,7 @@ export const signatureFestivals: SignatureFestival[] = [
     slug: 'punakha-drubchen-tshechu',
     title: 'Punakha Drubchen & Tshechu',
     events: ['Punakha Drubchen', 'Punakha Tshechu'],
+    itinerary: 'Punakha Drubchen',
     place: 'Punakha Dzong, Punakha',
     image: img('punakha tshechu.webp'),
     card: 'A re-enacted 17th-century battle at Punakha Dzong, followed immediately by a classical tshechu.',
@@ -50,6 +54,7 @@ export const signatureFestivals: SignatureFestival[] = [
     slug: 'paro-tshechu',
     title: 'Paro Tshechu',
     events: ['Paro Tshechu'],
+    itinerary: 'Paro Tshechu',
     place: 'Rinpung Dzong, Paro',
     image: img('paro tshechu.webp'),
     card: 'Five days of cham at Rinpung Dzong, closing with the dawn unveiling of the Guru Rinpoche thongdrel.',
@@ -74,6 +79,7 @@ export const signatureFestivals: SignatureFestival[] = [
     slug: 'thimphu-tshechu',
     title: 'Thimphu Tshechu',
     events: ['Thimphu Drubchen', 'Thimphu Tshechu'],
+    itinerary: 'Thimphu Tshechu',
     place: 'Tashichho Dzong, Thimphu',
     image: img('thimphu tshechu.webp'),
     card: 'The capital’s great festival, with the Thimphu Drubchen a few days earlier.',
@@ -98,6 +104,7 @@ export const signatureFestivals: SignatureFestival[] = [
     slug: 'jomolhari-mountain-festival',
     title: 'Jomolhari Mountain Festival',
     events: ['Jomolhari Mountain Festival'],
+    itinerary: 'Jomolhari Mountain Festival',
     place: 'Dangochong, near Mount Jomolhari',
     image: img('Jhomolhari Festival-1.webp'),
     card: 'A highland celebration of mountain life and herding culture, reached on foot beneath Jomolhari.',
@@ -122,6 +129,7 @@ export const signatureFestivals: SignatureFestival[] = [
     slug: 'black-necked-crane-festival',
     title: 'Black-Necked Crane Festival',
     events: ['Black-Necked Crane Festival'],
+    itinerary: 'Black-Necked Crane Festival',
     place: 'Gangtey Goenpa, Phobjikha',
     image: img('blacknecked crane fest.webp'),
     card: 'Phobjikha welcomes the cranes back for winter with school dances and folk performances.',
@@ -146,6 +154,7 @@ export const signatureFestivals: SignatureFestival[] = [
     slug: 'jambay-lhakhang-drup',
     title: 'Jambay Lhakhang Drup',
     events: ['Jambay Lhakhang Drup'],
+    itinerary: 'Jambay Lhakhang Drup',
     place: 'Jambay Lhakhang, Bumthang',
     image: img('bumthang festival.webp'),
     card: 'At one of Bhutan’s oldest temples, famous for its night-time fire blessing and sacred dances.',

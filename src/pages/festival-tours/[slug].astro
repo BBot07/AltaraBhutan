@@ -9,7 +9,6 @@ import { bhutanToday, dateLabel, hasPassed } from '../../data/festivals-2027';
 import { cachePublic } from '../../lib/cache';
 import { festivalPhotos } from '../../data/festival-photos';
 import { festivalGuides } from '../../data/festival-guides';
-import { signatureFestivals } from '../../data/signature-festivals';
 import { plans, shortDate, tripDates, type Plan } from '../../data/festival-itineraries';
 
 export const prerender = false;
@@ -27,7 +26,6 @@ const when = dateLabel(f);
 const duration = `${plan.days.length} Days / ${plan.nights} Nights`;
 // This page targets "tour / itinerary" searches; the headline festivals also have a guide page that targets "dates".
 const extra = festivalGuides[f.name];
-const guide = signatureFestivals.find((s) => s.events.includes(f.name));
 const tourTitle = `${f.name} ${f.start.slice(0, 4)} Tour: ${plan.days.length}-Day Itinerary`;
 const title = extra?.seoTitle ?? (tourTitle.length <= 53 ? `${tourTitle} | Altara` : tourTitle);
 const description =
@@ -100,12 +98,6 @@ const nearby = (past ? ahead : [...ahead.filter((p) => plans.indexOf(p) > index)
         <div><dt>Venue</dt><dd>{f.place}</dd></div>
         <div><dt>Entry &amp; Exit</dt><dd>{plan.entry}</dd></div>
       </dl>
-
-      {guide && (
-        <p class="fest-note">
-          Looking for the festival itself? Read the <a href={`/festivals/${guide.slug}`} class="fcal-link">{guide.title} guide and 2027 dates</a>.
-        </p>
-      )}
 
       {plan.note && <p class="fest-note">{plan.note}</p>}
 
