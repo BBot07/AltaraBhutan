@@ -4440,3 +4440,9 @@ h1 .gold,h2 .gold,h3 .gold{color:var(--color-accent-gold);}
   .fest-extra{padding:0 0 90px;border-top:0;}
   .fest-extra .fcal-guide{margin-top:0;}
   .fest-related{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 32px;margin-top:40px;}
+
+  /* Tariff page: last-updated line in the hero, confirmed-rate note and border-town waiver. */
+  .tariff-updated{margin:14px 0 0;font-size:13px;letter-spacing:0.08em;color:rgba(255,255,255,0.88);}
+  .tariff-confirmed{max-width:760px;margin:18px auto 0;font-size:14px;line-height:1.8;color:var(--color-body);}
+  .tariff-confirmed a,.tariff-waiver a{color:var(--color-accent-gold-deep);text-decoration:underline;text-underline-offset:3px;}
+  .tariff-waiver{margin-top:36px;}
