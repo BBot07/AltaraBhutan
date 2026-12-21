@@ -1,5 +1,5 @@
 ---
-// Floating quick-chat button: a glass chat bubble with the Altara mark. Opens a chat with the
+// Floating quick-chat button: a solid chat bubble with the Altara mark that spins as you scroll. Opens a chat with the
 // number in the footer. Plain link, works without JavaScript.
 import { business } from '../data/business';
 const digits = business(Astro.url).telephone.replace(/\D/g, ''); // same number as the footer and the JSON-LD
@@ -10,3 +10,25 @@ const href = `https://wa.me/${digits}?text=${encodeURIComponent('Hello Altara, I
   <span class="wa-float-logo" aria-hidden="true"></span>
   <span class="wa-float-label">Chat with us</span>
 </a>
+
+<script is:inline>
+  // The Altara mark turns as the page scrolls: the faster the scroll, the faster the spin (it eases to a stop).
+  (function () {
+    var logo = document.querySelector('.wa-float-logo');
+    if (!logo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var angle = 0, velocity = 0, lastY = window.scrollY, running = false;
+    function frame() {
+      angle += velocity;
+      velocity *= 0.93;
+      logo.style.transform = 'rotate(' + angle + 'deg)';
+      if (Math.abs(velocity) > 0.05) requestAnimationFrame(frame);
+      else running = false;
+    }
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, dy = y - lastY;
+      lastY = y;
+      velocity += Math.max(-40, Math.min(40, dy * 0.12)); // scroll distance -> spin speed (degrees per frame), capped
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    }, { passive: true });
+  })();
+</script>
