@@ -1026,3 +1026,22 @@
       new IntersectionObserver(function(entries){ visible = entries[0].isIntersecting; run(); }).observe(wrap);
     } else { visible = true; run(); }
   })();
+
+
+/* Lazy photo bands: <section data-bg="/path.webp"> gets its background-image when it is within 200px of the screen. */
+(function(){
+  var els = document.querySelectorAll('[data-bg]');
+  if(!els.length) return;
+  function load(el){
+    var u = el.getAttribute('data-bg');
+    if(!u) return;
+    el.style.backgroundImage = "url('" + u.replace(/'/g, "\\'") + "')";
+    el.classList.add('bg-loaded');
+    el.removeAttribute('data-bg');
+  }
+  if(!('IntersectionObserver' in window)){ els.forEach(load); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ io.unobserve(e.target); load(e.target); } });
+  }, { rootMargin: '200px 0px' });
+  els.forEach(function(el){ io.observe(el); });
+})();
