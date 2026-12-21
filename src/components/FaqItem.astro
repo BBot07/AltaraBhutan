@@ -1,0 +1,19 @@
+---
+// One accordion question (the script in public/script.js opens and closes .faq-item). Shared by /faq and the home page.
+import type { Faq } from '../data/faqs';
+
+interface Props {
+  faq: Faq;
+}
+const { faq } = Astro.props;
+---
+
+<div class="faq-item">
+  <button class="faq-question" aria-expanded="false">
+    <span>{faq.question}</span>
+    <span class="faq-icon"></span>
+  </button>
+  <div class="faq-answer">
+    <p set:html={faq.answer} />
+  </div>
+</div>
