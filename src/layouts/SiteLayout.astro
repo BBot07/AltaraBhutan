@@ -3,6 +3,7 @@
 // (served from /public), so every page looks and behaves exactly like the HTML site.
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { business } from '../data/business';
 import { metaDescription } from '../lib/meta';
 import backendCss from '../../public/backend.css?raw';
@@ -47,12 +48,9 @@ const structured = noindex ? jsonLd : [business(Astro.site!), ...jsonLd];
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Fonts load without blocking the first paint (text shows in a fallback font until they arrive). -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Josefin+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Josefin+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Josefin+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" /></noscript>
+    <!-- Fonts are self-hosted (WOFF2, latin subset, font-display: swap). Only the display font is preloaded. -->
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/league-gothic-latin-400-normal.woff2" crossorigin />
+    <style is:inline>@font-face{font-family:'League Gothic';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/league-gothic-latin-400-normal.woff2) format('woff2');}@font-face{font-family:'Josefin Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/josefin-sans-latin-400-normal.woff2) format('woff2');}@font-face{font-family:'Josefin Sans';font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/josefin-sans-latin-500-normal.woff2) format('woff2');}@font-face{font-family:'Josefin Sans';font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/josefin-sans-latin-600-normal.woff2) format('woff2');}@font-face{font-family:'Josefin Sans';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/josefin-sans-latin-700-normal.woff2) format('woff2');}@font-face{font-family:'Playfair Display';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/playfair-display-latin-700-normal.woff2) format('woff2');}@font-face{font-family:'Playfair Display';font-style:italic;font-weight:400;font-display:swap;src:url(/assets/fonts/playfair-display-latin-400-italic.woff2) format('woff2');}</style>
 
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="stylesheet" href="/style.css" />
@@ -65,6 +63,7 @@ const structured = noindex ? jsonLd : [business(Astro.site!), ...jsonLd];
       <slot />
     </main>
     <SiteFooter />
+    <WhatsAppButton />
     <script is:inline src="/script.js" defer></script>
   </body>
 </html>

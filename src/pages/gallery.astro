@@ -14,7 +14,7 @@ const images = await getVisibleGalleryImages();
 const tags = [...new Set(images.map((i) => i.tag).filter(Boolean))];
 const requested = Astro.url.searchParams.get('tag') ?? '';
 const active = tags.includes(requested) ? requested : '';
-const heroImage = '/assets/images/image/dochula 3.webp';
+const heroImage = '/assets/images/image/dochula-3.webp';
 ---
 
 <SiteLayout
@@ -93,7 +93,7 @@ const heroImage = '/assets/images/image/dochula 3.webp';
     </figure>
   </dialog>
 
-  <DarkCta image="/assets/images/image/bumthang view1.webp" />
+  <DarkCta image="/assets/images/image/bumthang-view1.webp" />
 </SiteLayout>
 
 <script>

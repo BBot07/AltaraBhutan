@@ -1,13 +1,18 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import FaqItem from '../components/FaqItem.astro';
+import { faqCategories, faqSchema } from '../data/faqs';
 
 export const prerender = true;
+
+// FAQPage structured data, built from the same data the page shows.
+const jsonLd = [faqSchema(faqCategories.flatMap((c) => c.columns.flat()))];
 ---
 
-<SiteLayout title="Bhutan Travel FAQ: Visa, Costs, Seasons — Altara" description="Answers to the questions we hear most about planning, visas, health and travel to Bhutan with Altara Bhutan.">
+<SiteLayout jsonLd={jsonLd} title="Bhutan Travel FAQ: Visa, Costs, Seasons — Altara" description="Answers to the questions we hear most about planning, visas, health and travel to Bhutan with Altara Bhutan.">
 <!-- ================= HERO ================= -->
   <section class="hero hero--page hero--center"
-    style="background-image:url('/assets/images/image/Wangdue2.webp');background-position:center 45%;">
+    style="background-image:url('/assets/images/image/wangdue2.webp');background-position:center 45%;">
     <div class="hero-content">
       <h1>FAQ</h1>
     </div>
@@ -32,183 +37,28 @@ export const prerender = true;
   <section class="faq reveal">
     <div class="container">
 
-      <div class="faq-category">
-        <div class="faq-category-head">
-          <span class="eyebrow eyebrow--accent">Planning Your Trip</span>
-          <h2>Planning &amp; <span class="gold">Booking</span></h2>
-        </div>
-        <div class="faq-columns">
-          <div class="faq-column">
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>What's the difference between booking directly through Altara Bhutan and going through a travel
-                  agent abroad?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Booking directly means your itinerary is designed by the people who actually run it on the
-                  ground in Bhutan — no markup, no middleman, and a planner who knows every guide and route
-                  personally.</p>
-              </div>
-            </div>
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>What does it cost to visit Bhutan?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Every journey is quoted individually based on season, pace, and accommodation, since Bhutan has
-                  no fixed daily package rate — on top of that, every visitor pays the government's Sustainable
-                  Development Fee directly. See our <a href="/tariff" class="faq-contact-link">Tariff page</a>
-                  for the current figures.</p>
-              </div>
-            </div>
+      {faqCategories.map((cat) => (
+        <div class="faq-category">
+          <div class="faq-category-head">
+            <span class="eyebrow eyebrow--accent">{cat.eyebrow}</span>
+            <h2>{cat.heading[0]} <span class="gold">{cat.heading[1]}</span></h2>
           </div>
-          <div class="faq-column">
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>How is Altara Bhutan different from other Bhutan operators?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>We only work in Bhutan, only plan private departures, and build every trip around how you want
-                  to feel — not a fixed template of sights to check off.</p>
+          <div class="faq-columns">
+            {cat.columns.map((col) => (
+              <div class="faq-column">
+                {col.map((faq) => <FaqItem faq={faq} />)}
               </div>
-            </div>
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>When is the best time to travel in Bhutan?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Spring (March–May) and autumn (September–November) bring the clearest skies and the major
-                  tshechu festivals, though winter offers rare stillness and near-empty monasteries for those who
-                  prefer quiet. More detail on our <a href="/about-bhutan" class="faq-contact-link">About
-                    Bhutan page</a>.</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
-      </div>
-
-      <div class="faq-category">
-        <div class="faq-category-head">
-          <span class="eyebrow eyebrow--accent">Getting In</span>
-          <h2>Visa &amp; <span class="gold">Entry</span></h2>
-        </div>
-        <div class="faq-columns">
-          <div class="faq-column">
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>Do I need a visa to visit Bhutan?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Most nationalities do, and it's arranged for you through Altara Bhutan once your trip is confirmed —
-                  there's no need to deal with an embassy yourself. Travelers from India, Bangladesh and the
-                  Maldives don't need a visa, only a permit.</p>
-              </div>
-            </div>
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>What is the Sustainable Development Fee?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>A per-night fee paid directly to the Bhutanese government, funding free healthcare, education
-                  and conservation for its citizens. Full current rates are on our <a href="/tariff"
-                    class="faq-contact-link">Tariff page</a>.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-column">
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>How do I actually fly into Bhutan?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Only two airlines land in Bhutan, both into Paro — one of the most technically demanding
-                  approaches in the world, flown only in daylight, good weather. We handle your flight
-                  arrangements as part of planning your itinerary.</p>
-              </div>
-            </div>
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>Is Bhutan safe to visit?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Bhutan is consistently ranked among the safest countries in Asia for travelers, with very low
-                  crime rates. The main things to plan around are altitude and mountain roads, not personal safety.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="faq-category">
-        <div class="faq-category-head">
-          <span class="eyebrow eyebrow--accent">Before You Pack</span>
-          <h2>Health &amp; <span class="gold">Practical</span></h2>
-        </div>
-        <div class="faq-columns">
-          <div class="faq-column">
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>Would we need travel insurance?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Yes — comprehensive travel insurance covering medical evacuation is required for entry into
-                  Bhutan, and we can recommend providers suited to the altitudes and regions on your route.</p>
-              </div>
-            </div>
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>Is altitude sickness a concern?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Most of Bhutan's towns sit between 1,200m and 2,700m, which is comfortable for almost everyone.
-                  It only becomes a real consideration on higher treks like the Snowman or Jomolhari, and we pace
-                  those itineraries with acclimatization in mind.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-column">
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>What's the cancellation policy for travel to Bhutan?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Terms scale with how close to departure you cancel and are confirmed in writing before booking,
-                  so there are never surprises — ask your planner for the specifics of your itinerary.</p>
-              </div>
-            </div>
-            <div class="faq-item">
-              <button class="faq-question" aria-expanded="false">
-                <span>What should I pack for Bhutan?</span>
-                <span class="faq-icon"></span>
-              </button>
-              <div class="faq-answer">
-                <p>Layers, whatever the season — mornings and evenings are cool even in summer. Modest dress is
-                  expected at dzongs and monasteries (covered shoulders and knees), and comfortable, broken-in
-                  walking shoes matter more than anything technical unless you're trekking.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      ))}
 
     </div>
   </section>
 
   <!-- ================= DARK CTA ================= -->
   <section class="dark-cta dark-cta--photo reveal" id="enquire"
-    style="background-image:url('/assets/images/image/prayer flag.webp');">
+    data-bg="/assets/images/image/prayer-flag.webp">
     <div class="dark-cta-inner">
       <h2>Begin Your <span class="gold">Journey</span></h2>
       <p>Still have a question of your own? Share a little about how you'd like to feel, and our team will shape a

@@ -11,7 +11,7 @@ const {
 } = Astro.props;
 ---
 
-<section class="dark-cta dark-cta--photo reveal" id="enquire" style={`background-image:url('${image}');`}>
+<section class="dark-cta dark-cta--photo reveal" id="enquire" data-bg={image}>
   <div class="dark-cta-inner">
     <h2>Begin Your <span class="gold">Journey</span></h2>
     <p>{text}</p>

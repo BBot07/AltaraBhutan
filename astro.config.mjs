@@ -20,6 +20,10 @@ export default defineConfig({
   integrations: [
     // Keep private/admin routes out of the sitemap, and the listings that /sitemap-tours.xml already carries.
     sitemap({
+      // sitemap-index.xml lists sitemap-0.xml (static pages) and sitemap-tours.xml (database pages).
+      customSitemaps: ['https://altarabhutan.com/sitemap-tours.xml'],
+      // A <lastmod> on every URL: the date of the build that last produced the page.
+      lastmod: new Date(),
       filter: (page) => !page.includes('/admin') && !['/tours', '/gallery', '/festival-tours', '/festival-calendar'].includes(new URL(page).pathname.replace(/\/$/, '')),
     }),
   ],

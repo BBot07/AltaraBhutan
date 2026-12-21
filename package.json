@@ -26,13 +26,14 @@
     "db:trekking-pages:local": "wrangler d1 execute altara-db --local --file=seed-trekking-pages.sql",
     "db:luxury-images:local": "wrangler d1 execute altara-db --local --file=seed-luxury-images.sql",
     "db:luxury-pages:local": "wrangler d1 execute altara-db --local --file=seed-luxury-pages.sql",
-    "db:blog-pages:local": "wrangler d1 execute altara-db --local --file=seed-blog-posts.sql"
+    "db:blog-pages:local": "wrangler d1 execute altara-db --local --file=seed-blog-posts.sql",
+    "optimise-images": "node scripts/optimise-images.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.4",
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource-variable/josefin-sans": "^5.2.0",
-    "@fontsource/league-gothic": "^5.2.0",
+    "@fontsource/league-gothic": "^5.3.1",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.5",
     "tailwindcss": "^4.3.3"
@@ -42,6 +43,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "wrangler": "^4.146.0"
   }

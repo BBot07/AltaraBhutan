@@ -14,12 +14,12 @@ interface Props extends astroHTML.JSX.AnchorHTMLAttributes {
 const { tour, label, bareAltitude = false, ...attrs } = Astro.props;
 const altitude = bareAltitude ? tour.max_altitude.replace(/\s*m$/i, '') : tour.max_altitude;
 const href = tour.has_page ? `/tours/${tour.slug}` : '#enquire';
-const position = tour.card_position ? `;background-position:${tour.card_position}` : '';
-const style = `background-image:url('${tour.cover_image_url}')${position};`;
+// Card photo is a lazy <img> (object-position replaces background-position) so cards below the fold load late.
+const imgStyle = tour.card_position ? `object-position:${tour.card_position};` : undefined;
 ---
 
-<a href={href} class="tour-card" style={style} {...attrs}>
-  <div class="bg" style={style}></div>
+<a href={href} class="tour-card" {...attrs}>
+  <img class="bg" src={tour.cover_image_url} alt="" style={imgStyle} loading="lazy" decoding="async" />
   {label && <span class="tour-card-tag">{label}</span>}
   <div class="tour-card-body">
     <h3>{tour.title}</h3>

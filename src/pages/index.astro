@@ -1,6 +1,8 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import UpcomingFestivals from '../components/UpcomingFestivals.astro';
+import FaqItem from '../components/FaqItem.astro';
+import { faqSchema, homeFaqColumns } from '../data/faqs';
 import { getPublishedPosts } from '../lib/db';
 import { cachePublic } from '../lib/cache';
 import { formatDate } from '../lib/text';
@@ -11,11 +13,11 @@ cachePublic(Astro);
 const posts = await getPublishedPosts(6);
 ---
 
-<SiteLayout preloadImage="/assets/video/hero-poster.webp" title="Altara Bhutan — Bespoke Journeys Through Bhutan" description="Altara Bhutan crafts private, considered journeys through the Kingdom of Bhutan — for travelers who want feeling, not itineraries.">
+<SiteLayout jsonLd={[faqSchema(homeFaqColumns.flat())]} preloadImage="/assets/video/hero-poster.webp" title="Altara Bhutan — Bespoke Journeys Through Bhutan" description="Altara Bhutan crafts private, considered journeys through the Kingdom of Bhutan — for travelers who want feeling, not itineraries.">
 <!-- ================= HERO ================= -->
   <section class="hero">
-    <img class="hero-poster" src="/assets/video/hero-poster.webp" alt="" width="1280" height="676" fetchpriority="high" decoding="async" />
-    <video class="hero-video" muted loop playsinline preload="none"
+    <img class="hero-poster" src="/assets/video/hero-poster.webp" alt="Snow-capped Himalayan peaks rising through morning cloud" width="1280" height="676" fetchpriority="high" decoding="async" />
+    <video class="hero-video" muted loop playsinline preload="none" poster="/assets/video/hero-poster.webp"
       data-webm="/assets/video/bhutan-believe-brand-film.webm" data-mp4="/assets/video/bhutan-believe-brand-film.mp4"></video>
     <div class="hero-content">
       <h1>Every Journey<br>Begins With Stillness</h1>
@@ -67,9 +69,8 @@ const posts = await getPublishedPosts(6);
           </svg>
         </button>
         <div class="journey-track" id="journeyTrack">
-          <a href="/trekking-tours" class="journey-card"
-            style="background-image:url('/assets/images/home/haa-by-marcus-westberg37.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/haa-by-marcus-westberg37.webp');"></div>
+          <a href="/trekking-tours" class="journey-card">
+            <img class="bg" src="/assets/images/home/haa-by-marcus-westberg37.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <span class="journey-num">01</span>
             <div class="journey-info">
               <span class="journey-nights">6 Packages</span>
@@ -77,9 +78,8 @@ const posts = await getPublishedPosts(6);
               <span class="journey-btn">Explore Tours</span>
             </div>
           </a>
-          <a href="/cultural-tours" class="journey-card"
-            style="background-image:url('/assets/images/home/03-kila-goenpa-7.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/03-kila-goenpa-7.webp');"></div>
+          <a href="/cultural-tours" class="journey-card">
+            <img class="bg" src="/assets/images/home/03-kila-goenpa-7.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <span class="journey-num">02</span>
             <div class="journey-info">
               <span class="journey-nights">6 Packages</span>
@@ -87,9 +87,8 @@ const posts = await getPublishedPosts(6);
               <span class="journey-btn">Explore Tours</span>
             </div>
           </a>
-          <a href="/festival-tours" class="journey-card"
-            style="background-image:url('/assets/images/home/jhomolhari-festival-1.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/jhomolhari-festival-1.webp');"></div>
+          <a href="/festival-tours" class="journey-card">
+            <img class="bg" src="/assets/images/home/jhomolhari-festival-1.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <span class="journey-num">03</span>
             <div class="journey-info">
               <span class="journey-nights">44 Festivals</span>
@@ -97,8 +96,8 @@ const posts = await getPublishedPosts(6);
               <span class="journey-btn">Explore Tours</span>
             </div>
           </a>
-          <a href="/luxury-tours" class="journey-card" style="background-image:url('/assets/images/home/six-senses-gangtey.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/six-senses-gangtey.webp');"></div>
+          <a href="/luxury-tours" class="journey-card">
+            <img class="bg" src="/assets/images/home/six-senses-gangtey.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <span class="journey-num">04</span>
             <div class="journey-info">
               <span class="journey-nights">6 Journeys</span>
@@ -141,61 +140,56 @@ const posts = await getPublishedPosts(6);
           </svg>
         </button>
         <div class="activity-track" id="activityTrack">
-          <a href="/activities/meditation-retreats" class="activity-card"
-            style="background-image:url('/assets/images/home/04-chelela-pass-9.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/04-chelela-pass-9.webp');"></div>
+          <a href="/activities/meditation-retreats" class="activity-card">
+            <img class="bg" src="/assets/images/home/04-chelela-pass-9.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <div class="activity-info">
               <h3>Meditation Retreats</h3>
               <p>Guided stillness in monastery courtyards and forest hermitages, away from any itinerary.</p>
               <span class="activity-cta">Explore This <span class="arrow">→</span></span>
             </div>
           </a>
-          <a href="/activities/spiritual-retreats" class="activity-card"
-            style="background-image:url('/assets/images/home/dechen-phodrang-trashiyangtse.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/dechen-phodrang-trashiyangtse.webp');">
-            </div>
+          <a href="/activities/spiritual-retreats" class="activity-card">
+            <img class="bg" src="/assets/images/home/dechen-phodrang-trashiyangtse.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <div class="activity-info">
               <h3>Spiritual Retreats</h3>
               <p>Private time with monks and lamas at sacred sites, built around reflection rather than sightseeing.</p>
               <span class="activity-cta">Explore This <span class="arrow">→</span></span>
             </div>
           </a>
-          <a href="/activities/archery" class="activity-card"
-            style="background-image:url('/assets/images/home/royal-highland-festival-4.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/royal-highland-festival-4.webp');"></div>
+          <a href="/activities/archery" class="activity-card">
+            <img class="bg" src="/assets/images/home/royal-highland-festival-4.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <div class="activity-info">
               <h3>Archery</h3>
               <p>Bhutan's national sport — try a hand at the bow with village teams, chants and all.</p>
               <span class="activity-cta">Explore This <span class="arrow">→</span></span>
             </div>
           </a>
-          <a href="/activities/white-water-rafting" class="activity-card" style="background-image:url('/assets/images/home/rafting2.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/rafting2.webp');"></div>
+          <a href="/activities/white-water-rafting" class="activity-card">
+            <img class="bg" src="/assets/images/home/rafting2.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <div class="activity-info">
               <h3>White-Water Rafting</h3>
               <p>The Mo Chhu and Puna Tsang Chhu rivers, run privately with certified local guides.</p>
               <span class="activity-cta">Explore This <span class="arrow">→</span></span>
             </div>
           </a>
-          <a href="/activities/fly-fishing" class="activity-card" style="background-image:url('/assets/images/home/lll03360.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/lll03360.webp');"></div>
+          <a href="/activities/fly-fishing" class="activity-card">
+            <img class="bg" src="/assets/images/home/yak-herder-festival-ground.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <div class="activity-info">
               <h3>Fly Fishing</h3>
               <p>Himalayan trout in quiet river valleys — a rod, a guide, and an entire morning to yourself.</p>
               <span class="activity-cta">Explore This <span class="arrow">→</span></span>
             </div>
           </a>
-          <a href="/activities/mountain-biking" class="activity-card" style="background-image:url('/assets/images/home/bycycle.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/bycycle.webp');"></div>
+          <a href="/activities/mountain-biking" class="activity-card">
+            <img class="bg" src="/assets/images/home/cycling-in-bhutan.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <div class="activity-info">
               <h3>Mountain Biking</h3>
               <p>Farm-road descents and highland singletrack, with a support vehicle never far behind.</p>
               <span class="activity-cta">Explore This <span class="arrow">→</span></span>
             </div>
           </a>
-          <a href="/activities/bird-watching" class="activity-card"
-            style="background-image:url('/assets/images/home/birdwatching5.webp');">
-            <div class="bg" style="background-image:url('/assets/images/home/birdwatching5.webp');"></div>
+          <a href="/activities/bird-watching" class="activity-card">
+            <img class="bg" src="/assets/images/home/birdwatching5.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
             <div class="activity-info">
               <h3>Bird Watching</h3>
               <p>Over 700 species, including the black-necked crane — tracked with Bhutan's own naturalists.</p>
@@ -321,8 +315,8 @@ const posts = await getPublishedPosts(6);
         <div class="blog-track" id="blogTrack">
           {
             posts.map((post) => (
-              <a href={post.body_html ? `/blog/${post.slug}` : '#'} class="blog-card" style={`background-image:url('${post.cover_image_url}');`}>
-                <div class="bg" style={`background-image:url('${post.cover_image_url}');`} />
+              <a href={post.body_html ? `/blog/${post.slug}` : '#'} class="blog-card">
+                <img class="bg" src={post.cover_image_url} alt="" loading="lazy" decoding="async" />
                 <div class="blog-card-body">
                   <span class="blog-card-meta">{formatDate(post.published_on)}</span>
                   <h3>{post.title}</h3>
@@ -366,7 +360,7 @@ const posts = await getPublishedPosts(6);
         </a>
         <a href="https://www.gab.org.bt" class="partner-logo" target="_blank" rel="noopener"
           aria-label="Guide Association of Bhutan">
-          <img src="/assets/images/home/guide-assocation-of-bhutan.webp" alt="Guide Association of Bhutan"
+          <img src="/assets/images/home/guide-association-of-bhutan.webp" alt="Guide Association of Bhutan"
             loading="lazy">
         </a>
         <a href="https://www.hoteljakarview.com" class="partner-logo" target="_blank" rel="noopener"
@@ -387,7 +381,7 @@ const posts = await getPublishedPosts(6);
             loading="lazy">
         </a>
         <a href="https://www.gab.org.bt" class="partner-logo" aria-hidden="true" tabindex="-1">
-          <img src="/assets/images/home/guide-assocation-of-bhutan.webp" alt="" loading="lazy">
+          <img src="/assets/images/home/guide-association-of-bhutan.webp" alt="" loading="lazy">
         </a>
         <a href="https://www.hoteljakarview.com" class="partner-logo" aria-hidden="true" tabindex="-1">
           <img src="/assets/images/home/hotel-jakar-view.webp" alt="" loading="lazy">
@@ -404,73 +398,11 @@ const posts = await getPublishedPosts(6);
         <a href="/faq" class="btn btn-outline-green">View All FAQs</a>
       </div>
       <div class="faq-columns">
-        <div class="faq-column">
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false">
-              <span>What's the difference between booking directly through Altara Bhutan and going through a travel agent
-                abroad?</span>
-              <span class="faq-icon"></span>
-            </button>
-            <div class="faq-answer">
-              <p>Booking directly means your itinerary is designed by the people who actually run it on the ground in
-                Bhutan — no markup, no middleman, and a planner who knows every guide and route personally.</p>
-            </div>
+        {homeFaqColumns.map((col) => (
+          <div class="faq-column">
+            {col.map((faq) => <FaqItem faq={faq} />)}
           </div>
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false">
-              <span>What does it cost to visit Bhutan?</span>
-              <span class="faq-icon"></span>
-            </button>
-            <div class="faq-answer">
-              <p>Every journey is quoted individually based on season, pace, and accommodation, since Bhutan has no
-                fixed daily package rate. Tell us roughly what you have in mind and we'll return a considered proposal.
-              </p>
-            </div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false">
-              <span>Would we need travel insurance?</span>
-              <span class="faq-icon"></span>
-            </button>
-            <div class="faq-answer">
-              <p>Yes — comprehensive travel insurance covering medical evacuation is required for entry into Bhutan, and
-                we can recommend providers suited to the altitudes and regions on your route.</p>
-            </div>
-          </div>
-        </div>
-        <div class="faq-column">
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false">
-              <span>How is Altara Bhutan different from other Bhutan operators?</span>
-              <span class="faq-icon"></span>
-            </button>
-            <div class="faq-answer">
-              <p>We only work in Bhutan, only plan private departures, and build every trip around how you want to feel
-                — not a fixed template of sights to check off.</p>
-            </div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false">
-              <span>When is the best time to travel in Bhutan?</span>
-              <span class="faq-icon"></span>
-            </button>
-            <div class="faq-answer">
-              <p>Spring (March–May) and autumn (September–November) bring the clearest skies and the major tshechu
-                festivals, though winter offers rare stillness and near-empty monasteries for those who prefer quiet.
-              </p>
-            </div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false">
-              <span>What's the cancellation policy for travel to Bhutan?</span>
-              <span class="faq-icon"></span>
-            </button>
-            <div class="faq-answer">
-              <p>Terms scale with how close to departure you cancel and are confirmed in writing before booking, so
-                there are never surprises — ask your planner for the specifics of your itinerary.</p>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
       <p class="faq-note">If you can't find the information you're looking for in the FAQ above, please don't hesitate
         to get in touch with us. Our team is always happy to help and will respond to your enquiry as soon as possible.
@@ -480,7 +412,7 @@ const posts = await getPublishedPosts(6);
 
   <!-- ================= DARK CTA ================= -->
   <section class="dark-cta dark-cta--photo reveal" id="enquire"
-    style="background-image:url('/assets/images/home/buddha-point.webp');">
+    data-bg="/assets/images/home/buddha-point.webp">
     <div class="dark-cta-inner">
       <h2>Begin Your <span class="gold">Story</span></h2>
       <p>Every great journey begins with a single conversation. Speak with one of our specialists to craft an entirely

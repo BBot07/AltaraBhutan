@@ -61,8 +61,9 @@ highlights the itinerary's whole length from the arrival date (`tripDays`); shor
 Festival photos: `src/data/festival-photos.ts` (card copy, hero original and an honest caption per festival), used by the
 home page slider (`UpcomingFestivals.astro`), the calendar and the itinerary pages. The Department of Tourism Brand Centre
 forbids commercial use without permission; the user is requesting it. Do not download from it before that.
-The six headline festivals (`src/data/signature-festivals.ts`) have guide pages at `/festivals/[slug]`; their cards on
-`/festival-tours` (`SignatureCard.astro`) link there. The Punakha card date is written by hand in `datesOf`.
+The six headline festivals (`src/data/signature-festivals.ts`) are cards on `/festival-tours` (`SignatureCard.astro`) that link to
+their itinerary page. Their old guide pages `/festivals/*` were removed in Dec 2026: `public/_redirects` 301-redirects them (and
+`/contact` -> `/enquire`). The Punakha card date is written by hand in `datesOf`.
 `/festival-calendar` is the same festivals as a searchable table (one search box; filtered views are `noindex`;
 it targets "Bhutan festival calendar 2027", "festivals in Bhutan" and "festival dates"; "Full Calendar" links point here;
 rows link to the itineraries, passed ones are marked). It is in the header and in `sitemap-tours.xml`.
@@ -88,8 +89,7 @@ trims long meta descriptions (`src/lib/meta.ts`). Itinerary pages carry `Event` 
 optional Event warnings for `offers`, `performer` and `organizer` are left on purpose: Altara does not organise the festivals,
 sell tickets for them or know the performers, and inventing these fields would mislead.
 Keep titles within about 62 characters.
-Headline festivals have two pages: `/festivals/[slug]` targets "dates and guide", the itinerary targets "tour"; they link to
-each other. Extra text and titles for itinerary pages people find on Google: `src/data/festival-guides.ts`.
+Extra text and titles for itinerary pages people find on Google: `src/data/festival-guides.ts`.
 
 ## Performance and accessibility (Lighthouse, 2026-12)
 
