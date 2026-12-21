@@ -31,7 +31,7 @@ export const signatureFestivals: SignatureFestival[] = [
     events: ['Punakha Drubchen', 'Punakha Tshechu'],
     itinerary: 'Punakha Drubchen',
     place: 'Punakha Dzong, Punakha',
-    image: img('punakha tshechu.webp'),
+    image: img('punakha-tshechu.webp'),
     card: 'A re-enacted 17th-century battle at Punakha Dzong, followed immediately by a classical tshechu.',
     headline: ['A Battle Remembered, Then A Season Of', 'Blessing'],
     story: [
@@ -45,8 +45,8 @@ export const signatureFestivals: SignatureFestival[] = [
       { title: 'Combine with', text: 'Chimi Lhakhang, the Khamsum Yulley Namgyal Chorten and a walk through the rice terraces.' },
     ],
     gallery: [
-      { image: img('punakha dzong.webp'), caption: 'Punakha Dzong' },
-      { image: img('punakha dzong1.webp'), caption: 'The dzong at dusk' },
+      { image: img('punakha-dzong.webp'), caption: 'Punakha Dzong' },
+      { image: img('punakha-dzong1.webp'), caption: 'The dzong at dusk' },
       { image: img('punakha5.webp'), caption: 'The Punakha valley' },
     ],
   },
@@ -56,7 +56,7 @@ export const signatureFestivals: SignatureFestival[] = [
     events: ['Paro Tshechu'],
     itinerary: 'Paro Tshechu',
     place: 'Rinpung Dzong, Paro',
-    image: img('paro tshechu.webp'),
+    image: img('paro-tshechu.webp'),
     card: 'Five days of cham at Rinpung Dzong, closing with the dawn unveiling of the Guru Rinpoche thongdrel.',
     headline: ['Spring Comes To Paro In Masks And', 'Silk'],
     story: [
@@ -71,7 +71,7 @@ export const signatureFestivals: SignatureFestival[] = [
     ],
     gallery: [
       { image: img('taktshang.webp'), caption: 'Tiger’s Nest, Paro' },
-      { image: img('paro attractions header.webp'), caption: 'Paro' },
+      { image: img('paro-attractions-header.webp'), caption: 'Paro' },
       { image: img('masks.webp'), caption: 'Cham dancers' },
     ],
   },
@@ -81,7 +81,7 @@ export const signatureFestivals: SignatureFestival[] = [
     events: ['Thimphu Drubchen', 'Thimphu Tshechu'],
     itinerary: 'Thimphu Tshechu',
     place: 'Tashichho Dzong, Thimphu',
-    image: img('thimphu tshechu.webp'),
+    image: img('thimphu-tshechu.webp'),
     card: 'The capital’s great festival, with the Thimphu Drubchen a few days earlier.',
     headline: ['The Capital In Its Finest', 'Colours'],
     story: [
@@ -95,9 +95,9 @@ export const signatureFestivals: SignatureFestival[] = [
       { title: 'Combine with', text: 'The Buddha Dordenma, the craft school and the weekend market.' },
     ],
     gallery: [
-      { image: img('Thimphu Tshechu by Bassem Nimah97.webp'), caption: 'Thimphu Tshechu' },
-      { image: img('Thimphu Tshechu by Bassem Nimah53.webp'), caption: 'Thimphu Tshechu' },
-      { image: img('Thimphu festival header2.webp'), caption: 'Tashichho Dzong' },
+      { image: img('thimphu-tshechu-by-bassem-nimah97.webp'), caption: 'Thimphu Tshechu' },
+      { image: img('thimphu-tshechu-by-bassem-nimah53.webp'), caption: 'Thimphu Tshechu' },
+      { image: img('thimphu-tshechu-festival.webp'), caption: 'Tashichho Dzong' },
     ],
   },
   {
@@ -106,7 +106,7 @@ export const signatureFestivals: SignatureFestival[] = [
     events: ['Jomolhari Mountain Festival'],
     itinerary: 'Jomolhari Mountain Festival',
     place: 'Dangochong, near Mount Jomolhari',
-    image: img('Jhomolhari Festival-1.webp'),
+    image: img('jhomolhari-festival-1.webp'),
     card: 'A highland celebration of mountain life and herding culture, reached on foot beneath Jomolhari.',
     headline: ['A Festival Beneath The', 'Mountain'],
     story: [
@@ -120,8 +120,8 @@ export const signatureFestivals: SignatureFestival[] = [
       { title: 'Combine with', text: 'The October tshechus in Thimphu and Gangtey, which fall in the same week.' },
     ],
     gallery: [
-      { image: img('LLL02796.webp'), caption: 'Highland gathering' },
-      { image: img('LLL03302.webp'), caption: 'Yaks at a highland festival' },
+      { image: img('highland-festival-dancers-snow-peaks.webp'), caption: 'Highland gathering' },
+      { image: img('highland-festival-yak-parade.webp'), caption: 'Yaks at a highland festival' },
       { image: img('himalayas.webp'), caption: 'Himalayan peaks' },
     ],
   },
@@ -131,7 +131,7 @@ export const signatureFestivals: SignatureFestival[] = [
     events: ['Black-Necked Crane Festival'],
     itinerary: 'Black-Necked Crane Festival',
     place: 'Gangtey Goenpa, Phobjikha',
-    image: img('blacknecked crane fest.webp'),
+    image: img('blacknecked-crane-fest.webp'),
     card: 'Phobjikha welcomes the cranes back for winter with school dances and folk performances.',
     headline: ['The Day A Valley Welcomes Its', 'Cranes'],
     story: [
@@ -145,7 +145,7 @@ export const signatureFestivals: SignatureFestival[] = [
       { title: 'Combine with', text: 'Punakha, a few hours below, and the Crane Information Centre in the valley.' },
     ],
     gallery: [
-      { image: img('spot the endangered black necked crane.webp'), caption: 'Black-necked crane' },
+      { image: img('spot-the-endangered-black-necked-crane.webp'), caption: 'Black-necked crane' },
       { image: img('phobjikha3.webp'), caption: 'The Phobjikha valley floor' },
       { image: img('birdwatching5.webp'), caption: 'A black-necked crane' },
     ],
@@ -156,7 +156,7 @@ export const signatureFestivals: SignatureFestival[] = [
     events: ['Jambay Lhakhang Drup'],
     itinerary: 'Jambay Lhakhang Drup',
     place: 'Jambay Lhakhang, Bumthang',
-    image: img('bumthang festival.webp'),
+    image: img('bumthang-festival.webp'),
     card: 'At one of Bhutan’s oldest temples, famous for its night-time fire blessing and sacred dances.',
     headline: ['Fire And Dance At An Ancient', 'Temple'],
     story: [
@@ -170,7 +170,7 @@ export const signatureFestivals: SignatureFestival[] = [
       { title: 'Getting there', text: 'Bumthang is a long and scenic drive from Paro, so allow time on both sides.' },
     ],
     gallery: [
-      { image: img('bumthang view.webp'), caption: 'The Bumthang valley' },
+      { image: img('bumthang-view.webp'), caption: 'The Bumthang valley' },
       { image: img('jakar.webp'), caption: 'Jakar Dzong' },
       { image: img('bumthangtamzhing.webp'), caption: 'Tamshing, Bumthang' },
     ],
