@@ -13,11 +13,10 @@ const href = `https://wa.me/${digits}?text=${encodeURIComponent('Hello Altara, I
   </div>
   <div class="wa-panel-body">
     <p class="wa-msg">Hi, how can we help you?</p>
-    <p class="wa-sent" hidden>Thank you. Your message has been forwarded to our team on WhatsApp.</p>
   </div>
   <form class="wa-panel-form" novalidate>
     <label for="wa-text" class="wa-sr">Your message</label>
-    <textarea id="wa-text" rows="2" maxlength="500" placeholder="Type your message…"></textarea>
+    <textarea id="wa-text" rows="1" maxlength="500" placeholder="Type your message…"></textarea>
     <button type="submit">Send</button>
   </form>
   <p class="wa-note">Your message will be forwarded to our team on WhatsApp.</p>
@@ -55,11 +54,11 @@ const href = `https://wa.me/${digits}?text=${encodeURIComponent('Hello Altara, I
   (function () {
     var btn = document.querySelector('.wa-float'), panel = document.getElementById('wa-panel');
     if (!btn || !panel) return;
-    var form = panel.querySelector('form'), text = panel.querySelector('textarea'), sent = panel.querySelector('.wa-sent');
+    var form = panel.querySelector('form'), text = panel.querySelector('textarea');
     function setOpen(open) {
       panel.hidden = !open;
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) { sent.hidden = true; text.focus(); }
+      if (open) text.focus();
     }
     btn.addEventListener('click', function (e) { e.preventDefault(); setOpen(panel.hidden); });
     panel.querySelector('.wa-panel-close').addEventListener('click', function () { setOpen(false); btn.focus(); });
@@ -74,8 +73,7 @@ const href = `https://wa.me/${digits}?text=${encodeURIComponent('Hello Altara, I
       text.classList.remove('wa-invalid');
       window.open('https://wa.me/' + panel.getAttribute('data-number') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
       text.value = '';
-      sent.hidden = false;
     });
-    text.addEventListener('input', function () { text.classList.remove('wa-invalid'); sent.hidden = true; });
+    text.addEventListener('input', function () { text.classList.remove('wa-invalid'); });
   })();
 </script>
