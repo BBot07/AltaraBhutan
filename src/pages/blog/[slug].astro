@@ -4,6 +4,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import HeroMist from '../../components/HeroMist.astro';
 import DarkCta from '../../components/DarkCta.astro';
 import { getPostBySlug, getPublishedPosts } from '../../lib/db';
+import { extractFaqs } from '../../lib/faq-extract';
 import { cachePublic } from '../../lib/cache';
 import { formatDate } from '../../lib/text';
 
@@ -18,21 +19,41 @@ const url = new URL(`/blog/${post.slug}`, Astro.site).toString();
 const titleLines = post.title.split(': ');
 const description = post.seo_description || `${post.title} — notes from the Altara Bhutan journal.`;
 
-const jsonLd = [
+const faqs = extractFaqs(post.body_html);
+const jsonLd: object[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: post.title,
+    description,
     datePublished: post.published_on,
+    dateModified: post.updated_at.slice(0, 10) > post.published_on ? post.updated_at.slice(0, 10) : post.published_on,
+    inLanguage: 'en',
     image: new URL(post.cover_image_url, Astro.site).toString(),
     author: post.author ? { '@type': 'Person', name: post.author } : undefined,
-    publisher: { '@type': 'Organization', name: 'Altara Bhutan' },
+    publisher: { '@id': new URL('/#business', Astro.site).toString() },
     mainEntityOfPage: url,
   },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Journal', item: new URL('/blog', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: post.title, item: url },
+    ],
+  },
 ];
+if (faqs.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+  });
+}
 ---
 
-<SiteLayout title={post.title.length > 46 ? post.title : `${post.title} — Altara Bhutan`} description={description} image={post.cover_image_url} jsonLd={jsonLd}>
+<SiteLayout title={post.title.length > 46 ? post.title : `${post.title} — Altara Bhutan`} description={description} image={post.cover_image_url} ogType="article" jsonLd={jsonLd}>
   <section class="hero hero--page hero--center" style={`background-image:url('${post.cover_image_url}');background-position:${post.hero_position};`}>
     <div class="hero-content">
       <h1>

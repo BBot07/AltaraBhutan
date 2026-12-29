@@ -13,6 +13,8 @@ interface Props {
   description: string;
   /** Social-share image, e.g. a tour's cover. */
   image?: string;
+  /** Open Graph type: "article" for journal posts. */
+  ogType?: 'website' | 'article';
   noindex?: boolean;
   /** JSON-LD objects to embed. */
   jsonLd?: object[];
@@ -20,7 +22,7 @@ interface Props {
   preloadImage?: string;
 }
 
-const { title, description, image = '/assets/images/image/taktshang.webp', noindex = false, jsonLd = [], preloadImage } = Astro.props;
+const { title, description, image = '/assets/images/image/taktshang.webp', noindex = false, ogType = 'website', jsonLd = [], preloadImage } = Astro.props;
 // Never with a trailing slash (static pages report one while they are being built).
 const canonical = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site);
 const ogImage = new URL(image, Astro.site).toString();
@@ -40,7 +42,7 @@ const structured = noindex ? jsonLd : [business(Astro.site!), ...jsonLd];
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/svg+xml" href="/assets/images/logo/site-icon.svg" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Altara Bhutan" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={summary} />

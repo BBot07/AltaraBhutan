@@ -4537,3 +4537,20 @@ img.bg{display:block;width:100%;height:100%;object-fit:cover;object-position:cen
     .mo-track .mo-card{flex-basis:85%;}
     .mo-grid{grid-template-columns:1fr;}
   }
+
+  /* ================= ARTICLE PROSE (journal posts with headings, lists and tables) ================= */
+  .article-body > h2{font-size:28px;line-height:1.2;margin:44px 0 18px;}
+  .article-body > h3{font-family:var(--font-body);font-size:17px;font-weight:700;letter-spacing:.3px;text-transform:none;color:var(--color-primary-dark);margin:28px 0 10px;}
+  .article-body > ul,.article-body > ol,.article-body blockquote ul{font-size:15px;line-height:1.9;color:var(--color-body);margin:0 0 22px;padding-left:22px;}
+  .article-body > ul,.article-body blockquote ul{list-style:disc;}
+  .article-body > ol{list-style:decimal;}
+  .article-body p a{text-decoration:underline;text-underline-offset:3px;color:var(--color-primary-dark);}
+  .article-body blockquote{margin:32px 0;padding:24px 28px;border-left:3px solid var(--color-accent-gold);background:var(--color-white);font-size:15px;line-height:1.9;color:var(--color-body);}
+  .article-body blockquote p{margin:0 0 10px;}
+  .article-body blockquote ul{margin-bottom:0;}
+  .article-body > hr{border:0;border-top:1px solid var(--color-rule);margin:36px 0;}
+  .article-table{overflow-x:auto;margin:28px 0;}
+  .article-table table{width:100%;min-width:480px;border-collapse:collapse;font-size:14px;line-height:1.6;color:var(--color-body);}
+  .article-table th,.article-table td{border:1px solid var(--color-rule);padding:12px 14px;text-align:left;vertical-align:top;}
+  .article-table thead th{background:var(--color-primary-dark);color:var(--color-white);font-weight:700;}
+  .article-table tbody th{font-weight:400;}
