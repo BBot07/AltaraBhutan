@@ -24,7 +24,7 @@ export default defineConfig({
       customSitemaps: ['https://altarabhutan.com/sitemap-tours.xml'],
       // A <lastmod> on every URL: the date of the build that last produced the page.
       lastmod: new Date(),
-      filter: (page) => !page.includes('/admin') && !['/tours', '/gallery', '/festival-tours', '/festival-calendar'].includes(new URL(page).pathname.replace(/\/$/, '')),
+      filter: (page) => !page.includes('/admin') && !['/tours', '/gallery', '/moments', '/festival-tours', '/festival-calendar'].includes(new URL(page).pathname.replace(/\/$/, '')),
     }),
   ],
 

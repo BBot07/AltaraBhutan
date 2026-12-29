@@ -82,6 +82,13 @@ cost), Categories (add/edit/delete; only empty ones can be deleted), Videos (pas
 Photos can be a path under `/assets/images/image/`, an https URL, or an upload (stored in R2, served from `/media/uploads/…`).
 Each itinerary day has: title, driving duration, elevation, description, attractions (one per line) and overnight.
 
+## Instagram (/moments + home slider)
+
+`src/lib/instagram.ts` reads Meta's media list, `src/lib/instagram-db.ts` copies pictures to R2 and rows to D1
+(migration `0006`), at most hourly, in the background of a visit to `/` or `/moments`. `/admin/instagram` has "Check now"
+and hide/show. Needs the secret `INSTAGRAM_TOKEN` (Meta app "Altara Website", API with Unified Login). Whether that token
+expires is not confirmed: if posts stop arriving, the admin page shows Meta's error. Test: `node --test tests/instagram.test.mjs`.
+
 ## SEO
 
 `SiteLayout` adds the business JSON-LD (`src/data/business.ts`; update it with the footer) to every indexable page and

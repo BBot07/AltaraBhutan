@@ -1,0 +1,46 @@
+---
+// Home page slider of the latest Instagram posts. Not shown until there are posts. Swiping works without
+// JavaScript; script.js wires the arrows.
+import type { Moment } from '../lib/instagram-db';
+import MomentCard from './MomentCard.astro';
+
+interface Props {
+  moments: Moment[];
+}
+const { moments } = Astro.props;
+---
+
+{
+  moments.length > 0 && (
+    <section class="mo-section reveal" id="moments">
+      <div class="container">
+        <div class="mo-head">
+          <div>
+            <span class="eyebrow eyebrow--accent">On Instagram</span>
+            <h2>
+              Moments From <span class="gold">Bhutan</span>
+            </h2>
+            <a href="/moments" class="about-link">
+              All Moments<span class="arrow">→</span>
+            </a>
+          </div>
+          <div class="mo-arrows">
+            <button type="button" class="slider-arrow prev" id="momentPrev" aria-label="Previous posts" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <button type="button" class="slider-arrow next" id="momentNext" aria-label="Next posts">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="mo-track" id="momentTrack">
+          {moments.map((m) => <MomentCard moment={m} />)}
+        </div>
+      </div>
+    </section>
+  )
+}

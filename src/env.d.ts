@@ -21,6 +21,8 @@ declare namespace Cloudflare {
     TURNSTILE_SECRET_KEY?: string;
     /** Resend API key; optional (enquiries are always saved in D1, the email is skipped without it). */
     RESEND_API_KEY?: string;
+    /** Meta token that reads Altara's own Instagram posts; optional (without it the stored posts stay as they are). */
+    INSTAGRAM_TOKEN?: string;
     ENQUIRY_FROM_EMAIL?: string;
     ENQUIRY_TO_EMAIL?: string;
   }

@@ -4506,3 +4506,34 @@ img.bg{display:block;width:100%;height:100%;object-fit:cover;object-position:cen
 .wa-note{margin:0;padding:0 14px 12px;font-size:12px;line-height:1.4;color:#5C5C55;}
 .wa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 @media (max-width:700px){.wa-panel{right:14px;bottom:72px;}}
+
+  /* ================= INSTAGRAM MOMENTS (home slider + /moments) ================= */
+  .mo-section{background:var(--color-offwhite);padding:0 0 120px;}
+  .mo-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-bottom:56px;}
+  .mo-head h2{margin:6px 0 16px;}
+  .mo-arrows{display:flex;gap:12px;}
+  .mo-arrows .slider-arrow{position:static;transform:none;border-radius:0;width:48px;height:48px;border:0;background:var(--color-primary-dark);}
+  .mo-arrows .slider-arrow:hover{background:var(--color-accent-gold);}
+  .mo-arrows .slider-arrow[disabled]{opacity:1;background:#A9B0B2;pointer-events:none;cursor:default;}
+  .mo-track{display:flex;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;}
+  .mo-track::-webkit-scrollbar{display:none;}
+  .mo-track .mo-card{flex:0 0 calc((100% - 64px) / 3);scroll-snap-align:start;}
+  .mo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;}
+  .mo-card{display:flex;flex-direction:column;gap:10px;min-width:0;color:inherit;text-decoration:none;}
+  .mo-pic{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;}
+  .mo-pic img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease);}
+  .mo-card:hover .mo-pic img{transform:scale(1.04);}
+  .mo-pic em{position:absolute;top:12px;right:12px;padding:4px 10px;background:rgba(14,21,18,.7);color:var(--color-white);font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;}
+  .mo-date{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-accent-gold-deep);}
+  .mo-cap{font-size:14px;line-height:1.7;color:var(--color-body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .mo-follow{margin-top:48px;text-align:center;}
+  @media (max-width:900px){
+    .mo-section{padding-bottom:80px;}
+    .mo-track{gap:16px;}
+    .mo-track .mo-card{flex-basis:70%;}
+    .mo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+  }
+  @media (max-width:580px){
+    .mo-track .mo-card{flex-basis:85%;}
+    .mo-grid{grid-template-columns:1fr;}
+  }

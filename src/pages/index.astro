@@ -1,6 +1,8 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import UpcomingFestivals from '../components/UpcomingFestivals.astro';
+import InstagramSlider from '../components/InstagramSlider.astro';
+import { getVisibleMoments, syncIfStale } from '../lib/instagram-db';
 import FaqItem from '../components/FaqItem.astro';
 import { faqSchema, homeFaqColumns } from '../data/faqs';
 import { getPublishedPosts } from '../lib/db';
@@ -11,6 +13,8 @@ import { formatDate } from '../lib/text';
 export const prerender = false;
 cachePublic(Astro);
 const posts = await getPublishedPosts(6);
+const moments = await getVisibleMoments(12).catch(() => []); // the home page must not fail over this
+syncIfStale(Astro.locals.cfContext);
 ---
 
 <SiteLayout jsonLd={[faqSchema(homeFaqColumns.flat())]} preloadImage="/assets/video/hero-poster.webp" title="Altara Bhutan — Bespoke Journeys Through Bhutan" description="Altara Bhutan crafts private, considered journeys through the Kingdom of Bhutan — for travelers who want feeling, not itineraries.">
@@ -329,6 +333,9 @@ const posts = await getPublishedPosts(6);
       </div>
     </div>
   </section>
+
+  <!-- ================= INSTAGRAM SLIDER ================= -->
+  <InstagramSlider moments={moments} />
 
   <!-- ================= PARTNERS ================= -->
   <section class="partners reveal">

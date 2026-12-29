@@ -162,6 +162,7 @@
   initCardSlider('activityTrack', 'activityPrev', 'activityNext', 'activity-card', true);
   initCardSlider('tourGalleryTrack', 'tourGalleryPrev', 'tourGalleryNext', 'tour-gallery-slide');
   initCardSlider('blogTrack', 'blogPrev', 'blogNext', 'blog-card');
+  initCardSlider('momentTrack', 'momentPrev', 'momentNext', 'mo-card');
   initCardSlider('upFestTrack', 'upFestPrev', 'upFestNext', 'up-card');
   initCardSlider('relatedToursTrack', 'relatedToursPrev', 'relatedToursNext', 'tour-card');
 

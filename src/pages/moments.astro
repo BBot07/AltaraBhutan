@@ -1,0 +1,52 @@
+---
+// Every visible Instagram post, newest first. Filled by src/lib/instagram-db.ts; managed in /admin/instagram.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import HeroMist from '../components/HeroMist.astro';
+import MomentCard from '../components/MomentCard.astro';
+import { getVisibleMoments, syncIfStale } from '../lib/instagram-db';
+import { cachePublic } from '../lib/cache';
+
+export const prerender = false;
+cachePublic(Astro);
+
+const moments = await getVisibleMoments().catch(() => []);
+syncIfStale(Astro.locals.cfContext);
+const heroImage = '/assets/images/image/dochula-3.webp';
+---
+
+<SiteLayout
+  title="Moments From Bhutan — Altara Bhutan"
+  description="Recent moments from Bhutan, shared on Altara's Instagram: mountains, dzongs, festivals and the journeys we shape."
+  image={moments[0]?.image_url ?? heroImage}
+>
+  <section class="hero hero--page hero--center" style={`background-image:url('${heroImage}');background-position:center 40%;`}>
+    <div class="hero-content">
+      <h1>Moments</h1>
+    </div>
+    <HeroMist />
+  </section>
+
+  <section class="tour-section">
+    <div class="container">
+      <div class="tour-head">
+        <h2>Glimpses From Our <span class="gold">Instagram</span></h2>
+      </div>
+      {
+        moments.length === 0 ? (
+          <p class="tour-note">New photographs are on their way.</p>
+        ) : (
+          <div class="mo-grid">
+            {moments.map((m) => (
+              <MomentCard moment={m} />
+            ))}
+          </div>
+        )
+      }
+      <p class="mo-follow">
+        <a href="https://www.instagram.com/altarabhutan" target="_blank" rel="noopener" class="about-link">
+          Follow @altarabhutan<span class="arrow">→</span>
+        </a>
+      </p>
+    </div>
+  </section>
+</SiteLayout>

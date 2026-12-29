@@ -1,0 +1,22 @@
+---
+import type { Moment } from '../lib/instagram-db';
+import { formatDate } from '../lib/text';
+
+interface Props {
+  moment: Moment;
+}
+const { moment } = Astro.props;
+const title = moment.caption.split('\n')[0].trim();
+const badge = ({ VIDEO: 'Video', CAROUSEL_ALBUM: 'Album' } as Record<string, string>)[moment.media_type];
+// The date in Bhutan (UTC+6), where the post was made.
+const date = formatDate(new Date(Date.parse(moment.posted_at) + 6 * 60 * 60 * 1000).toISOString().slice(0, 10));
+---
+
+<a class="mo-card" href={moment.permalink} target="_blank" rel="noopener">
+  <span class="mo-pic">
+    <img src={moment.image_url} alt={title || `Instagram post of ${date}`} loading="lazy" decoding="async" />
+    {badge && <em>{badge}</em>}
+  </span>
+  <span class="mo-date">{date}</span>
+  {title && <span class="mo-cap">{title}</span>}
+</a>

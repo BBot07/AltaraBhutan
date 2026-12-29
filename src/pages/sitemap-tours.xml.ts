@@ -13,6 +13,7 @@ export const GET: APIRoute = async ({ site }) => {
     // The All Tours listing (its filtered views are variations of this one URL, so only the base is listed).
     { path: '/tours', lastmod: latest ?? new Date().toISOString() },
     { path: '/gallery', lastmod: latest ?? new Date().toISOString() },
+    { path: '/moments', lastmod: new Date().toISOString() },
     { path: '/festival-tours', lastmod: new Date().toISOString() },
     { path: '/festival-calendar', lastmod: new Date().toISOString() },
     // Itineraries for festivals still to come.
